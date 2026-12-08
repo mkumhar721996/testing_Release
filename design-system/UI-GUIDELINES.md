@@ -40,6 +40,9 @@ every screen consistent with that job.
   operators frequently need to keep their place in a filtered list.
 - Use `.badge` for record/task status (neutral/success/warning/danger map to
   draft/approved/pending/rejected) since status must be scannable at a glance down a column.
+- Use `.badge-info` for in-progress items; use the categorical `.badge-`/`.chip-` variants
+  (`accent`, `teal`, `pink`, `indigo`) only for tags and categories, never for status, so
+  status colors keep one meaning across the console.
 - Use `.toast` only for confirmation of an action already completed (saved, exported); use
   `.alert` for anything the user must read before proceeding, since toasts auto-dismiss.
 

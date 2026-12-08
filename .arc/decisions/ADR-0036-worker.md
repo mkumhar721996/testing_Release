@@ -2,8 +2,8 @@
 id: ADR-0036
 category: component
 title: Worker
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0044
 component_id: comp_worker
 responsibility: 'Background jobs from the Job Queue: email notifications and reminders
   for leave and onboarding tasks, bulk import of about 600 staff from a spreadsheet,

@@ -124,3 +124,20 @@ describe('expenses:write', () => {
     expect(can(actor('employee', null), 'expenses:write')).toBe(false);
   });
 });
+
+describe('defects', () => {
+  it('lets a linked employee read and comment', () => {
+    expect(can(actor('employee'), 'defects:read')).toBe(true);
+    expect(can(actor('employee'), 'defects:comment')).toBe(true);
+  });
+
+  it('refuses users without an employee', () => {
+    expect(can(actor('employee', null), 'defects:read')).toBe(false);
+    expect(can(actor('employee', null), 'defects:comment')).toBe(false);
+  });
+
+  it('lets the read-only executive read but not comment', () => {
+    expect(can(actor('read_only_executive'), 'defects:read')).toBe(true);
+    expect(can(actor('read_only_executive'), 'defects:comment')).toBe(false);
+  });
+});

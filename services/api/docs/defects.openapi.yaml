@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: Defects
+  version: 1.0.0
+paths:
+  /defects/{id}:
+    get:
+      summary: A defect record with its comments, oldest first
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The defect and its comments
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DefectRecord' }
+        '403': { description: Not allowed to read defects }
+        '404':
+          description: No such defect, or its product is not owned by the caller's team
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, enum: [defect_not_found] }
+  /defects/{id}/comments:
+    post:
+      summary: Comment on a defect (allowed in any status, including Closed)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, description: Plain text; blank is refused }
+      responses:
+        '201':
+          description: Comment saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comment' }
+        '400':
+          description: Rejected, nothing saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, enum: [comment_empty] }
+        '403': { description: Not allowed to comment }
+        '404':
+          description: No such defect, or its product is not owned by the caller's team
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, enum: [defect_not_found] }
+components:
+  schemas:
+    Comment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        author: { type: string }
+        at: { type: string, format: date-time }
+        body: { type: string }
+    DefectRecord:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        key: { type: string, example: DEF-7 }
+        title: { type: string }
+        status: { type: string }
+        product: { type: string }
+        severity: { type: string }
+        component: { type: string }
+        reporter: { type: string }
+        owner: { type: string, nullable: true }
+        created: { type: string, format: date-time }
+        environment: { type: string, nullable: true }
+        viewer: { type: string, description: Name the caller's comments are posted under }
+        comments:
+          type: array
+          items: { $ref: '#/components/schemas/Comment' }

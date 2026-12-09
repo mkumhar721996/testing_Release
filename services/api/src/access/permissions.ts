@@ -8,7 +8,9 @@ export type Action =
   | 'admin:view'
   | 'employees:search'
   | 'employees:create'
-  | 'expenses:write';
+  | 'expenses:write'
+  | 'defects:read'
+  | 'defects:comment';
 
 export interface Actor {
   id: string;
@@ -46,6 +48,9 @@ export function can(
       return true;
     case 'dashboards:read':
       return actor.role !== 'employee';
+    case 'defects:read':
+      return actor.employeeId !== null;
+    case 'defects:comment':
     case 'expenses:write':
       return actor.employeeId !== null && actor.role !== 'read_only_executive';
     case 'employees:search':

@@ -45,4 +45,8 @@ export class Employee {
 
   @Column({ type: 'varchar', nullable: true })
   phone!: string | null;
+
+  /** The team this employee belongs to; decides which products' defects they see. */
+  @Column({ type: 'uuid', nullable: true })
+  teamId!: string | null;
 }

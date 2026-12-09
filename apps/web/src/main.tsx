@@ -4,6 +4,7 @@ import App from "./App";
 import "./index.css";
 import "./employees/records.css";
 import "./expenses/expenses.css";
+import "./defects/defects.css";
 
 const container = document.getElementById("root");
 if (!container) {

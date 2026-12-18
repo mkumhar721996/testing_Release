@@ -124,3 +124,20 @@ describe('expenses:write', () => {
     expect(can(actor('employee', null), 'expenses:write')).toBe(false);
   });
 });
+
+describe('employees:mark-left and leave:read-any', () => {
+  it('allows only HR admins to mark a record as left (AC3, AC4)', () => {
+    expect(can(actor('hr_admin'), 'employees:mark-left', target('e1'))).toBe(
+      true,
+    );
+    for (const role of [
+      'employee',
+      'manager',
+      'read_only_executive',
+    ] as Role[]) {
+      expect(can(actor(role), 'employees:mark-left', target('e1'))).toBe(false);
+      expect(can(actor(role), 'leave:read-any')).toBe(false);
+    }
+    expect(can(actor('hr_admin'), 'leave:read-any')).toBe(true);
+  });
+});

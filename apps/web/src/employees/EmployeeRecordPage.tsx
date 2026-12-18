@@ -13,6 +13,7 @@ import { navigate } from "./navigate";
 import {
   getEmployee,
   getEmployeeOptions,
+  markEmployeeLeft,
   updateEmployee,
   type Employee,
   type EmployeeOptions,
@@ -38,6 +39,7 @@ export function EmployeeRecordPage({ id, role }: { id: string; role: Role }) {
   const [options, setOptions] = useState<EmployeeOptions>(NO_OPTIONS);
   const [managerName, setManagerName] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [confirmingLeft, setConfirmingLeft] = useState(false);
   const [values, setValues] = useState<FormValues | null>(null);
   const [notice, setNotice] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
 
@@ -131,6 +133,17 @@ export function EmployeeRecordPage({ id, role }: { id: string; role: Role }) {
     });
   }
 
+  async function onMarkLeft() {
+    setConfirmingLeft(false);
+    try {
+      const left = await markEmployeeLeft(id);
+      setLoad({ kind: "ready", employee: left });
+      setNotice(null);
+    } catch {
+      setNotice({ kind: "danger", text: "We could not mark this employee as left. The record is still active." });
+    }
+  }
+
   const readOnly = isHr ? null : <span className="badge">Read-only</span>;
 
   return (
@@ -186,14 +199,38 @@ export function EmployeeRecordPage({ id, role }: { id: string; role: Role }) {
           <div className="page-head">
             <div className="title-line">
               <h1>{employee.displayName}</h1>
+              {employee.leftAt && <span className="badge">Left</span>}
             </div>
             {isHr && (
-              <button type="button" className="btn btn-primary" onClick={startEdit}>
-                <Icon name="edit" />
-                Edit record
-              </button>
+              <div className="cluster">
+                {!employee.leftAt && (
+                  <button type="button" className="btn btn-danger" onClick={() => setConfirmingLeft(true)}>
+                    Mark as left
+                  </button>
+                )}
+                <button type="button" className="btn btn-primary" onClick={startEdit}>
+                  <Icon name="edit" />
+                  Edit record
+                </button>
+              </div>
             )}
           </div>
+          {isHr && confirmingLeft && !employee.leftAt && (
+            <div className="alert alert-danger" role="alertdialog" aria-label="Confirm mark as left">
+              <Icon name="alert" />
+              <div>
+                Mark {employee.displayName} as left? The record is kept, but this cannot be undone here.
+              </div>
+              <div className="cluster">
+                <button type="button" className="btn btn-danger" onClick={() => void onMarkLeft()}>
+                  Confirm
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => setConfirmingLeft(false)}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
           <div className="cards">
             <section className="card">
               <h2 className="card-title">Profile</h2>

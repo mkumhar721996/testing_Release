@@ -4,6 +4,8 @@ export type Action =
   | 'record:read'
   | 'record:write'
   | 'leave:read'
+  | 'leave:read-any'
+  | 'employees:mark-left'
   | 'dashboards:read'
   | 'admin:view'
   | 'employees:search'
@@ -48,6 +50,9 @@ export function can(
       return actor.role !== 'employee';
     case 'expenses:write':
       return actor.employeeId !== null && actor.role !== 'read_only_executive';
+    case 'employees:mark-left':
+      return actor.role === 'hr_admin' && target !== undefined;
+    case 'leave:read-any':
     case 'employees:search':
     case 'employees:create':
     case 'admin:view':

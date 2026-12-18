@@ -17,6 +17,7 @@ const priya: client.Employee = {
   payCurrency: "GBP",
   contactEmail: "priya.raman@acme.example",
   phone: "+44 20 7946 0123",
+  leftAt: null,
 };
 
 const options: client.EmployeeOptions = {
@@ -87,6 +88,58 @@ describe("EmployeeRecordPage", () => {
     expect(screen.queryByRole("button", { name: /edit record/i })).not.toBeInTheDocument();
     expect(screen.getAllByText("Read-only")).toHaveLength(2);
     expect(screen.getByText(/only hr admins can change job, manager or pay/i)).toBeInTheDocument();
+  });
+
+  it("marks the employee as left after confirmation (AC1)", async () => {
+    vi.mocked(client.markEmployeeLeft).mockResolvedValue({ ...priya, leftAt: "2026-03-01T00:00:00Z" });
+    render(<EmployeeRecordPage id="e1" role="hr_admin" />);
+    await userEvent.click(await screen.findByRole("button", { name: /mark as left/i }));
+    expect(client.markEmployeeLeft).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /confirm/i }));
+    expect(await screen.findByText("Left")).toBeInTheDocument();
+    expect(client.markEmployeeLeft).toHaveBeenCalledWith("e1");
+    expect(screen.queryByRole("button", { name: /mark as left/i })).toBeNull();
+  });
+
+  it("keeps the record active when marking as left fails (AC1)", async () => {
+    vi.mocked(client.markEmployeeLeft).mockRejectedValue(new Error("nope"));
+    render(<EmployeeRecordPage id="e1" role="hr_admin" />);
+    await userEvent.click(await screen.findByRole("button", { name: /mark as left/i }));
+    await userEvent.click(screen.getByRole("button", { name: /confirm/i }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("Left")).toBeNull();
+  });
+
+  it("still shows the details of a left record, with Edit kept (AC2)", async () => {
+    vi.mocked(client.getEmployee).mockResolvedValue({ ...priya, leftAt: "2026-03-01T00:00:00Z" });
+    render(<EmployeeRecordPage id="e1" role="hr_admin" />);
+    expect(await screen.findByText("Left")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Priya Raman", level: 1 })).toBeInTheDocument();
+    expect(screen.getByText("Senior Analyst")).toBeInTheDocument();
+    expect(screen.getByText("Finance")).toBeInTheDocument();
+    expect(await screen.findByText("Tom Okafor")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /edit record/i })).toBeInTheDocument();
+  });
+
+  it("offers no mark-as-left control to non-HR roles (AC3)", async () => {
+    vi.mocked(client.getEmployeeOptions).mockRejectedValue(new Error("forbidden"));
+    for (const role of ["employee", "manager"] as const) {
+      const { unmount } = render(<EmployeeRecordPage id="e1" role={role} />);
+      expect(await screen.findByText("Senior Analyst")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /mark as left/i })).toBeNull();
+      unmount();
+    }
+  });
+
+  it("never shows a delete control to HR (AC5)", async () => {
+    const { unmount } = render(<EmployeeRecordPage id="e1" role="hr_admin" />);
+    expect(await screen.findByText("Senior Analyst")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /delete/i })).toBeNull();
+    unmount();
+    vi.mocked(client.getEmployee).mockResolvedValue({ ...priya, leftAt: "2026-03-01T00:00:00Z" });
+    render(<EmployeeRecordPage id="e1" role="hr_admin" />);
+    expect(await screen.findByText("Left")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /delete/i })).toBeNull();
   });
 
   it("shows an alert when the record cannot be loaded", async () => {

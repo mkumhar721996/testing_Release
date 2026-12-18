@@ -79,6 +79,62 @@ paths:
         '400': { description: Invalid field; body {code} }
         '403': { description: Not an HR admin }
         '409': { description: 'Contact email already used' }
+  /employees/{id}/mark-left:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: Mark an employee as left (HR admin only). The record is kept; repeating the call changes nothing.
+      responses:
+        '201':
+          description: The record, with leftAt set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Employee' }
+        '403': { description: Not an HR admin, or unknown or malformed id }
+  /leave/employees/{employeeId}:
+    parameters:
+      - { name: employeeId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: One person's leave history with their name, including a leaver (HR admin only)
+      responses:
+        '200':
+          description: Name and entries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  employeeName: { type: string, nullable: true }
+                  entries: { type: array, items: { type: object } }
+        '400': { description: 'Malformed id; body {code: invalid_id}' }
+        '403': { description: Not an HR admin }
+  /audit:
+    get:
+      summary: Audit entries for one employee, each with their name, including a leaver (HR admin only)
+      parameters:
+        - { name: entityId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Entries, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        action: { type: string, enum: [create, update, mark_left] }
+                        entityId: { type: string, format: uuid }
+                        actorUserId: { type: string, format: uuid }
+                        createdAt: { type: string, format: date-time }
+                        changes: { type: object }
+                        employeeName: { type: string, nullable: true }
+        '400': { description: 'Malformed id; body {code: invalid_id}' }
+        '403': { description: Not an HR admin }
 components:
   schemas:
     EmployeeInput:
@@ -104,3 +160,4 @@ components:
         payCurrency: { type: string, nullable: true }
         contactEmail: { type: string, nullable: true }
         phone: { type: string, nullable: true }
+        leftAt: { type: string, format: date-time, nullable: true, description: When HR marked the employee as left; null while active }

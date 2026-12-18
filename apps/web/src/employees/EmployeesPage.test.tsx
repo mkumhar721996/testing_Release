@@ -26,6 +26,7 @@ const priya: client.Employee = {
   payCurrency: "GBP",
   contactEmail: "priya.raman@acme.example",
   phone: null,
+  leftAt: null,
 };
 const tom = { ...priya, id: "m1", displayName: "Tom Okafor", managerId: null };
 

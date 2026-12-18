@@ -138,4 +138,25 @@ describe('EmployeesService', () => {
       { managerId: boss },
     );
   });
+
+  it('marks a record left once and audits it once (AC1)', async () => {
+    const { service, manager } = setup();
+    manager.findOneBy
+      .mockResolvedValueOnce({ ...row, leftAt: null })
+      .mockResolvedValueOnce({ ...row, leftAt: new Date() })
+      .mockResolvedValue({ ...row, leftAt: new Date() });
+    await service.markLeft('e1', 'actor1');
+    await service.markLeft('e1', 'actor1');
+    expect(manager.update).toHaveBeenCalledTimes(1);
+    const audits = manager.save.mock.calls.filter(
+      ([t, v]) => t === AuditEntry && v.action === 'mark_left',
+    );
+    expect(audits).toHaveLength(1);
+  });
+
+  it('returns null when marking an unknown record left', async () => {
+    const { service, manager } = setup();
+    manager.findOneBy.mockResolvedValue(null);
+    expect(await service.markLeft('e1', 'actor1')).toBeNull();
+  });
 });

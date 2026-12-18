@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, IsNull, Repository } from 'typeorm';
 import { AuditEntry } from '../audit/audit-entry.entity';
 import { User } from '../auth/entities/user.entity';
 import { Employee } from './employee.entity';
@@ -118,7 +118,13 @@ export class EmployeesService {
       const current = await em.findOneBy(Employee, { id });
       if (!current || current.leftAt) return current;
       const leftAt = new Date();
-      await em.update(Employee, { id }, { leftAt });
+      // Only the call that flips leftAt from null audits; a concurrent loser matches no row.
+      const result = await em.update(
+        Employee,
+        { id, leftAt: IsNull() },
+        { leftAt },
+      );
+      if (result?.affected === 0) return em.findOneBy(Employee, { id });
       await this.audit(em, actorUserId, 'mark_left', id, {
         leftAt: leftAt.toISOString(),
       });

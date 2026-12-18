@@ -19,3 +19,15 @@ pnpm run start:dev  # local dev server
 ```
 
 Copy `.env.example` to `.env` and adjust database connection settings as needed.
+
+## Schema changes in production
+
+This service has no migration mechanism. TypeORM `synchronize` is on except when
+`NODE_ENV=production`, so production schema changes are applied by hand **before** deploying
+the code that needs them.
+
+- Mark-left (`employees.leftAt`): run this before deploying, or every employee read and write fails:
+
+  ```sql
+  ALTER TABLE employees ADD COLUMN IF NOT EXISTS "leftAt" timestamptz NULL;
+  ```

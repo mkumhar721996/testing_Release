@@ -154,6 +154,17 @@ describe('EmployeesService', () => {
     expect(audits).toHaveLength(1);
   });
 
+  it('writes no audit when a concurrent call already marked it left', async () => {
+    const { service, manager } = setup();
+    manager.findOneBy.mockResolvedValue({ ...row, leftAt: null });
+    manager.update.mockResolvedValue({ affected: 0 });
+    await service.markLeft('e1', 'actor1');
+    const audits = manager.save.mock.calls.filter(
+      ([t, v]) => t === AuditEntry && v.action === 'mark_left',
+    );
+    expect(audits).toHaveLength(0);
+  });
+
   it('returns null when marking an unknown record left', async () => {
     const { service, manager } = setup();
     manager.findOneBy.mockResolvedValue(null);

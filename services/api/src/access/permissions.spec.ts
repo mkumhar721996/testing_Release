@@ -124,3 +124,19 @@ describe('expenses:write', () => {
     expect(can(actor('employee', null), 'expenses:write')).toBe(false);
   });
 });
+
+describe('defects:read and defects:comment', () => {
+  it.each<Role>(['employee', 'manager', 'hr_admin'])(
+    'lets %s read and comment on defects',
+    (role) => {
+      expect(can(actor(role), 'defects:read')).toBe(true);
+      expect(can(actor(role), 'defects:comment')).toBe(true);
+    },
+  );
+
+  it('lets the read-only executive read but not comment', () => {
+    const exec = actor('read_only_executive');
+    expect(can(exec, 'defects:read')).toBe(true);
+    expect(can(exec, 'defects:comment')).toBe(false);
+  });
+});

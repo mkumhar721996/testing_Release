@@ -8,7 +8,9 @@ export type Action =
   | 'admin:view'
   | 'employees:search'
   | 'employees:create'
-  | 'expenses:write';
+  | 'expenses:write'
+  | 'defects:read'
+  | 'defects:comment';
 
 export interface Actor {
   id: string;
@@ -48,6 +50,12 @@ export function can(
       return actor.role !== 'employee';
     case 'expenses:write':
       return actor.employeeId !== null && actor.role !== 'read_only_executive';
+    // Until Access and Roles maps QA, developer and triager, every role may
+    // read; team-to-product visibility is enforced by the defects service.
+    case 'defects:read':
+      return true;
+    case 'defects:comment':
+      return actor.role !== 'read_only_executive';
     case 'employees:search':
     case 'employees:create':
     case 'admin:view':

@@ -11,6 +11,7 @@ import { DefectsModule } from '../defects/defects.module';
 import { EmployeesModule } from '../employees/employees.module';
 import { ExpensesModule } from '../expenses/expenses.module';
 import { LeaveModule } from '../leave/leave.module';
+import { AddDefects1766300000000 } from '../migrations/1766300000000-AddDefects';
 import { ShopModule } from '../shop/shop.module';
 
 @Module({
@@ -26,6 +27,8 @@ import { ShopModule } from '../shop/shop.module';
         database: process.env.DB_NAME ?? 'api_service',
         autoLoadEntities: true,
         synchronize: process.env.NODE_ENV !== 'production',
+        migrations: [AddDefects1766300000000],
+        migrationsRun: process.env.NODE_ENV === 'production',
         retryAttempts: 3,
         retryDelay: 1000,
       }),

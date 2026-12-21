@@ -45,4 +45,8 @@ export class Employee {
 
   @Column({ type: 'varchar', nullable: true })
   phone!: string | null;
+
+  /** When HR marked the employee as left; null while they are active. The record is kept. */
+  @Column({ type: 'timestamptz', nullable: true })
+  leftAt!: Date | null;
 }

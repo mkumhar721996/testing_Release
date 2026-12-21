@@ -18,6 +18,7 @@ const employee: client.Employee = {
   payCurrency: "GBP",
   contactEmail: "priya.shah.people@acme.example",
   phone: "+44 20 7946 0188",
+  leftAt: null,
 };
 
 beforeEach(() => {

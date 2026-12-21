@@ -21,7 +21,7 @@ export class AuditEntry {
   entityId!: string;
 
   @Column({ type: 'varchar' })
-  action!: 'create' | 'update';
+  action!: 'create' | 'update' | 'mark_left';
 
   @Column({ type: 'jsonb' })
   changes!: Record<string, unknown>;

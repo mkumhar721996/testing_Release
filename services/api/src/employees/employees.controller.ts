@@ -49,6 +49,14 @@ export class EmployeesController {
     return this.employees.create(body, req.actor.id);
   }
 
+  @Post(':id/mark-left')
+  @RequirePermission('employees:mark-left')
+  async markLeft(@Req() req: { actor: Actor }, @Param('id') id: string) {
+    const left = await this.employees.markLeft(id, req.actor.id);
+    if (!left) throw new NotFoundException({ code: 'not_found' });
+    return left;
+  }
+
   @Get(':id')
   @RequirePermission('record:read')
   get(@Param('id') id: string) {

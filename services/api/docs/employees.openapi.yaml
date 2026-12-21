@@ -79,6 +79,18 @@ paths:
         '400': { description: Invalid field; body {code} }
         '403': { description: Not an HR admin }
         '409': { description: 'Contact email already used' }
+  /employees/{id}/mark-left:
+    post:
+      summary: Mark an employee as left (HR admin only). The record is kept; repeating the call changes nothing.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: The record, with leftAt set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Employee' }
+        '403': { description: Not an HR admin, or unknown or malformed id }
 components:
   schemas:
     EmployeeInput:
@@ -104,3 +116,4 @@ components:
         payCurrency: { type: string, nullable: true }
         contactEmail: { type: string, nullable: true }
         phone: { type: string, nullable: true }
+        leftAt: { type: string, format: date-time, nullable: true, description: When the employee was marked as left; null while active }

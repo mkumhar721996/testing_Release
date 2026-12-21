@@ -138,4 +138,39 @@ describe('EmployeesService', () => {
       { managerId: boss },
     );
   });
+
+  it('marks an active employee as left and audits it once (AC1)', async () => {
+    const { service, manager } = setup();
+    manager.findOneBy.mockResolvedValueOnce({ ...row, leftAt: null });
+    await service.markLeft('e1', 'actor1');
+    expect(manager.update).toHaveBeenCalledWith(
+      Employee,
+      { id: 'e1' },
+      { leftAt: expect.any(Date) },
+    );
+    expect(manager.save).toHaveBeenCalledWith(
+      AuditEntry,
+      expect.objectContaining({ action: 'mark_left', entityId: 'e1' }),
+    );
+  });
+
+  it('does not mark or audit twice when already left', async () => {
+    const { service, manager } = setup();
+    const left = { ...row, leftAt: new Date() };
+    manager.findOneBy.mockResolvedValue(left);
+    await expect(service.markLeft('e1', 'actor1')).resolves.toBe(left);
+    expect(manager.update).not.toHaveBeenCalled();
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('returns null for an unknown employee', async () => {
+    const { service, manager } = setup();
+    manager.findOneBy.mockResolvedValue(null);
+    await expect(service.markLeft('nope', 'actor1')).resolves.toBeNull();
+  });
+
+  it('still returns an employee with no leftAt from search()', async () => {
+    const { service } = setup();
+    await expect(service.search('new')).resolves.toEqual([row]);
+  });
 });

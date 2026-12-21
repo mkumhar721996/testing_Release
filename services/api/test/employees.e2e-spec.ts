@@ -10,6 +10,7 @@ import { User } from '../src/auth/entities/user.entity';
 import { Role } from '../src/auth/role';
 import { fakeCognito } from '../src/auth/testing/fakes';
 import { Employee } from '../src/employees/employee.entity';
+import { LeaveEntry } from '../src/leave/leave-entry.entity';
 
 const PASSWORD = 'test-password';
 
@@ -288,5 +289,91 @@ describe('Employee records (e2e)', () => {
       .get('/employees/me')
       .expect(200);
     expect(own.body.contactEmail).toBeNull();
+  });
+
+  describe('marking a leaver', () => {
+    const setupLeaver = async () => {
+      const admin = await makePerson('hr_admin');
+      const mgr = await makePerson('manager');
+      const hr = await signedIn(admin.user.email);
+      const e = await createEmployee(hr, mgr.employee.id);
+      return { admin, mgr, hr, e };
+    };
+
+    it('lets HR mark a record left, keeps its data and audits it (AC1, AC2)', async () => {
+      const { hr, e, mgr } = await setupLeaver();
+      const res = await hr.post(`/employees/${e.id}/mark-left`).expect(201);
+      expect(res.body.leftAt).not.toBeNull();
+      expect(
+        await ds
+          .getRepository(AuditEntry)
+          .findOneBy({ entityId: e.id, action: 'mark_left' }),
+      ).not.toBeNull();
+      const body = (await hr.get(`/employees/${e.id}`).expect(200)).body;
+      expect(body).toMatchObject({
+        displayName: e.displayName,
+        jobTitle: 'Recruiter',
+        department: 'People',
+        managerId: mgr.employee.id,
+      });
+    });
+
+    it('refuses a non-HR request and leaves the record active (AC4)', async () => {
+      const { e } = await setupLeaver();
+      const other = await makePerson('employee');
+      const agent = await signedIn(other.user.email);
+      await agent.post(`/employees/${e.id}/mark-left`).expect(403);
+      const stored = await ds
+        .getRepository(Employee)
+        .findOneByOrFail({ id: e.id });
+      expect(stored.leftAt).toBeNull();
+    });
+
+    it('refuses a malformed id with 403 for HR', async () => {
+      const { hr } = await setupLeaver();
+      await hr.post('/employees/not-a-uuid/mark-left').expect(403);
+    });
+
+    it('has no delete route and keeps the row (AC5)', async () => {
+      const { hr, e } = await setupLeaver();
+      await hr.delete(`/employees/${e.id}`).expect(404);
+      expect(
+        await ds.getRepository(Employee).findOneBy({ id: e.id }),
+      ).not.toBeNull();
+    });
+
+    it("shows a leaver's name in leave history (AC6)", async () => {
+      const { hr, e } = await setupLeaver();
+      await ds.getRepository(LeaveEntry).save({
+        employeeId: e.id,
+        startDate: '2026-01-05',
+        endDate: '2026-01-06',
+        kind: 'annual',
+      });
+      await hr.post(`/employees/${e.id}/mark-left`).expect(201);
+      const res = await hr.get(`/leave/employees/${e.id}`).expect(200);
+      expect(res.body.employeeName).toBe(e.displayName);
+      expect(res.body.entries).toHaveLength(1);
+      const other = await makePerson('manager');
+      const agent = await signedIn(other.user.email);
+      await agent.get(`/leave/employees/${e.id}`).expect(403);
+      await hr.get('/leave/employees/not-a-uuid').expect(400);
+    });
+
+    it("shows a leaver's name on audit entries (AC7)", async () => {
+      const { hr, e } = await setupLeaver();
+      await hr.post(`/employees/${e.id}/mark-left`).expect(201);
+      const res = await hr.get(`/audit?entityId=${e.id}`).expect(200);
+      expect(res.body.entries.length).toBeGreaterThan(0);
+      expect(
+        res.body.entries.every(
+          (a: { employeeName: string }) => a.employeeName === e.displayName,
+        ),
+      ).toBe(true);
+      const other = await makePerson('employee');
+      const agent = await signedIn(other.user.email);
+      await agent.get(`/audit?entityId=${e.id}`).expect(403);
+      await hr.get('/audit?entityId=nope').expect(400);
+    });
   });
 });

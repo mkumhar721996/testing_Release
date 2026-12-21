@@ -10,6 +10,8 @@ export type Employee = {
   payCurrency: string | null;
   contactEmail: string | null;
   phone: string | null;
+  /** When HR marked the employee as left; null while they are active. */
+  leftAt: string | null;
 };
 
 export type ManagerOption = { id: string; displayName: string; isExecutive: boolean };
@@ -45,6 +47,15 @@ export async function getEmployee(id: string): Promise<Employee> {
     credentials: "include",
   });
   if (!res.ok) throw new Error("Could not load the employee record.");
+  return res.json();
+}
+
+export async function markEmployeeLeft(id: string): Promise<Employee> {
+  const res = await fetch(`${base()}/employees/${encodeURIComponent(id)}/mark-left`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error("Could not mark the employee as left.");
   return res.json();
 }
 

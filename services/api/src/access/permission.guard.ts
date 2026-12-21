@@ -13,7 +13,11 @@ import { Action, Actor, can, RecordTarget } from './permissions';
 import { PERMISSION_KEY } from './require-permission.decorator';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const RECORD_ACTIONS: Action[] = ['record:read', 'record:write'];
+const RECORD_ACTIONS: Action[] = [
+  'record:read',
+  'record:write',
+  'employees:mark-left',
+];
 
 const refuse = () => new ForbiddenException({ code: 'forbidden' });
 

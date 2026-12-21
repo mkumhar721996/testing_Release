@@ -113,6 +113,20 @@ export class EmployeesService {
     }
   }
 
+  async markLeft(id: string, actorUserId: string): Promise<Employee | null> {
+    return this.dataSource.transaction(async (em) => {
+      const current = await em.findOneBy(Employee, { id });
+      if (!current) return null;
+      if (current.leftAt) return current;
+      const leftAt = new Date();
+      await em.update(Employee, { id }, { leftAt });
+      await this.audit(em, actorUserId, 'mark_left', id, {
+        leftAt: leftAt.toISOString(),
+      });
+      return em.findOneBy(Employee, { id });
+    });
+  }
+
   rename(
     id: string,
     displayName: string,
@@ -147,7 +161,7 @@ export class EmployeesService {
     actorUserId: string,
     action: AuditEntry['action'],
     entityId: string,
-    changes: Partial<EmployeeFields>,
+    changes: object,
   ) {
     return em.save(AuditEntry, {
       actorUserId,

@@ -5,6 +5,7 @@ const LABELS: Record<Section, string> = {
   profile: "Profile",
   leave: "Leave",
   expenses: "Expenses",
+  defects: "Defects",
   team: "Team",
   employees: "Employees",
   dashboards: "Dashboards",
@@ -17,7 +18,7 @@ export function Navigation({ role }: { role: Role }) {
       <ul className="flex gap-4 text-slate-700">
         {navigationFor(role).map((section) => (
           <li key={section}>
-            {section === "employees" || section === "expenses" ? (
+            {section === "employees" || section === "expenses" || section === "defects" ? (
               <a href={`/${section}`} className="underline">
                 {LABELS[section]}
               </a>

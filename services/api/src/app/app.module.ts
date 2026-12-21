@@ -7,6 +7,7 @@ import { AccessModule } from '../access/access.module';
 import { AuditModule } from '../audit/audit.module';
 import { AuthModule } from '../auth/auth.module';
 import { DashboardsModule } from '../dashboards/dashboards.module';
+import { DefectsModule } from '../defects/defects.module';
 import { EmployeesModule } from '../employees/employees.module';
 import { ExpensesModule } from '../expenses/expenses.module';
 import { LeaveModule } from '../leave/leave.module';
@@ -25,6 +26,8 @@ import { ShopModule } from '../shop/shop.module';
         database: process.env.DB_NAME ?? 'api_service',
         autoLoadEntities: true,
         synchronize: process.env.NODE_ENV !== 'production',
+        migrations: [__dirname + '/../migrations/*.{ts,js}'],
+        migrationsRun: process.env.NODE_ENV === 'production',
         retryAttempts: 3,
         retryDelay: 1000,
       }),
@@ -34,6 +37,7 @@ import { ShopModule } from '../shop/shop.module';
     AuditModule,
     EmployeesModule,
     ExpensesModule,
+    DefectsModule,
     LeaveModule,
     DashboardsModule,
     ShopModule,

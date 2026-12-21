@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Defects
+  version: 1.0.0
+paths:
+  /defects:
+    post:
+      summary: Report a defect (employee, manager or HR admin)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description, severity]
+              properties:
+                title: { type: string, minLength: 1, description: Not blank after trimming }
+                description: { type: string, minLength: 1, description: Not blank after trimming }
+                steps: { type: string, description: Optional steps to reproduce }
+                severity: { type: string, enum: [Critical, High, Medium, Low] }
+                attachments:
+                  type: array
+                  maxItems: 5
+                  items:
+                    type: string
+                    format: binary
+                    description: >-
+                      At most 1048576 bytes. Extension must be one of png, jpg, jpeg, gif, webp,
+                      bmp, svg, pdf, txt, log, doc, docx, xls, xlsx, ppt, pptx (MIME type is ignored).
+      responses:
+        '201':
+          description: Defect reported
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Defect' }
+        '400':
+          description: Rejected, nothing saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - title_required
+                      - description_required
+                      - severity_invalid
+                      - too_many_attachments
+                      - attachment_type_invalid
+                      - attachment_too_large
+        '401': { description: Not signed in }
+        '403': { description: Not allowed to report defects (read-only executive) }
+components:
+  schemas:
+    Defect:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        reporterUserId: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        steps: { type: string, nullable: true }
+        severity: { type: string, enum: [Critical, High, Medium, Low] }
+        status: { type: string, enum: [open] }

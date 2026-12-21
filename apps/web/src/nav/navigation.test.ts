@@ -10,6 +10,10 @@ describe("navigationFor", () => {
     },
   );
 
+  it.each<Role>(["employee", "manager", "hr_admin", "read_only_executive"])("lists defects for %s", (role) => {
+    expect(navigationFor(role)).toContain("defects");
+  });
+
   it("lists Admin for an HR admin (AC11)", () => {
     expect(navigationFor("hr_admin")).toContain("admin");
   });

@@ -157,4 +157,24 @@ describe("RecordDocuments", () => {
     await user().click(within(row).getByRole("button", { name: "Download" }));
     expect(client.downloadDocument).toHaveBeenCalledWith("e1", expect.objectContaining({ id: "d1" }));
   });
+
+  it("tells HR when a download fails", async () => {
+    vi.mocked(client.listDocuments).mockResolvedValue(list({ documents: [doc(1)] }));
+    vi.mocked(client.downloadDocument).mockRejectedValue(new Error("offline"));
+    render(<RecordDocuments employeeId="e1" role="hr_admin" />);
+    const row = (await screen.findAllByRole("listitem"))[0];
+    await user().click(within(row).getByRole("button", { name: "Download" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent('"file-1.pdf" could not be downloaded');
+  });
+
+  it("shows an error and re-enables the form when the upload request fails", async () => {
+    vi.mocked(client.listDocuments).mockResolvedValue(list({ documents: [doc(1)] }));
+    vi.mocked(client.uploadDocument).mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<RecordDocuments employeeId="e1" role="hr_admin" />);
+    await screen.findByText("1 document");
+    await pick("contract.pdf", "application/pdf");
+    expect(await screen.findByRole("alert")).toHaveTextContent("The document was not added. Try again.");
+    expect(screen.getByRole("button", { name: "Upload document" })).toBeEnabled();
+    expect(screen.getByText("1 document")).toBeInTheDocument();
+  });
 });

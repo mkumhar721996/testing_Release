@@ -7,6 +7,14 @@ import {
 const DOCX =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
+const MAGIC: Record<string, number[]> = {
+  'application/pdf': [0x25, 0x50, 0x44, 0x46],
+  [DOCX]: [0x50, 0x4b, 0x03, 0x04],
+  'image/jpeg': [0xff, 0xd8, 0xff],
+  'image/png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+};
+const withMagic = (type: string) => Buffer.from(MAGIC[type] ?? [0]);
+
 describe('assertDocument', () => {
   it.each([
     ['a.pdf', 'application/pdf'],
@@ -20,8 +28,36 @@ describe('assertDocument', () => {
         originalname: name,
         mimetype: type,
         size: MAX_DOCUMENT_BYTES,
+        buffer: withMagic(type),
       }),
     ).not.toThrow();
+  });
+
+  it.each([
+    ['a.pdf', 'application/pdf'],
+    ['a.docx', DOCX],
+    ['a.jpg', 'image/jpeg'],
+    ['a.png', 'image/png'],
+  ])('refuses %s whose content is not that type', (name, type) => {
+    expect(() =>
+      assertDocument({
+        originalname: name,
+        mimetype: type,
+        size: 10,
+        buffer: Buffer.from('MZ not a document'),
+      }),
+    ).toThrow(expect.objectContaining({ response: { code: 'document_type_invalid' } }));
+  });
+
+  it('refuses an empty file', () => {
+    expect(() =>
+      assertDocument({
+        originalname: 'a.pdf',
+        mimetype: 'application/pdf',
+        size: 0,
+        buffer: Buffer.alloc(0),
+      }),
+    ).toThrow(expect.objectContaining({ response: { code: 'document_type_invalid' } }));
   });
 
   it.each([
@@ -33,7 +69,12 @@ describe('assertDocument', () => {
     ['contract', 'application/pdf'],
   ])('refuses %s (%s) as a type (AC6)', (name, type) => {
     expect(() =>
-      assertDocument({ originalname: name, mimetype: type, size: 10 }),
+      assertDocument({
+        originalname: name,
+        mimetype: type,
+        size: 10,
+        buffer: withMagic(type),
+      }),
     ).toThrow(expect.objectContaining({ response: { code: 'document_type_invalid' } }));
   });
 
@@ -42,6 +83,7 @@ describe('assertDocument', () => {
       assertDocument({
         originalname: 'a.pdf',
         mimetype: 'application/pdf',
+        buffer: withMagic('application/pdf'),
         size: MAX_DOCUMENT_BYTES + 1,
       }),
     ).toThrow(expect.objectContaining({ response: { code: 'document_too_large' } }));
@@ -52,6 +94,7 @@ describe('assertDocument', () => {
       assertDocument({
         originalname: 'a.xlsx',
         mimetype: 'application/vnd.ms-excel',
+        buffer: withMagic('application/vnd.ms-excel'),
         size: MAX_DOCUMENT_BYTES + 1,
       }),
     ).toThrow(expect.objectContaining({ response: { code: 'document_type_invalid' } }));

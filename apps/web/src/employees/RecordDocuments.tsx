@@ -46,6 +46,7 @@ export function RecordDocuments({ employeeId, role }: { employeeId: string; role
   const [category, setCategory] = useState<DocumentCategory>("Contract");
   const [fileError, setFileError] = useState<string | null>(null);
   const [added, setAdded] = useState<{ id: string; text: string } | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [inputKey, setInputKey] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -140,7 +141,12 @@ export function RecordDocuments({ employeeId, role }: { employeeId: string; role
     setFileError(null);
     setUploading(true);
     try {
-      const result = await uploadDocument(employeeId, category, file);
+      let result: Awaited<ReturnType<typeof uploadDocument>>;
+      try {
+        result = await uploadDocument(employeeId, category, file);
+      } catch {
+        result = { ok: false, code: "unknown" };
+      }
       if (!result.ok) {
         setFileError(serverError(result.code, file.name));
         return;
@@ -154,7 +160,16 @@ export function RecordDocuments({ employeeId, role }: { employeeId: string; role
     }
   }
 
-  const describedBy = `${fileError ? "doc-file-error " : ""}doc-file-hint`;
+  async function onDownload(doc: RecordDocument) {
+    setDownloadError(null);
+    try {
+      await downloadDocument(employeeId, doc);
+    } catch {
+      setDownloadError(`"${doc.fileName}" could not be downloaded. Check your connection and try again.`);
+    }
+  }
+
+  const describedBy =`${fileError ? "doc-file-error " : ""}doc-file-hint`;
 
   return (
     <section className="card documents" aria-labelledby="docs-h" data-wf-id="documents-card">
@@ -168,6 +183,12 @@ export function RecordDocuments({ employeeId, role }: { employeeId: string; role
         <div className="alert alert-success" role="status">
           <Icon name="check" />
           <div>{added.text}</div>
+        </div>
+      )}
+      {downloadError && (
+        <div className="alert alert-danger" role="alert">
+          <Icon name="alert" />
+          <div>{downloadError}</div>
         </div>
       )}
       {list.scope === "all" ? (
@@ -261,7 +282,7 @@ export function RecordDocuments({ employeeId, role }: { employeeId: string; role
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => void downloadDocument(employeeId, doc)}
+                  onClick={() => void onDownload(doc)}
                 >
                   Download
                 </button>

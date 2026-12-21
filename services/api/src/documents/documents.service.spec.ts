@@ -22,11 +22,16 @@ const managerActor = (employeeId: string): Actor => ({
   employeeId,
 });
 
+const HEADERS: Record<string, string> = { 'application/pdf': '%PDF-1.4' };
+
 const file = (originalname: string, mimetype: string, size: number) => ({
   originalname,
   mimetype,
   size,
-  buffer: Buffer.alloc(size),
+  buffer: Buffer.concat([Buffer.from(HEADERS[mimetype] ?? ''), Buffer.alloc(size)]).subarray(
+    0,
+    size,
+  ),
 });
 const pdf = (size: number) => file('contract.pdf', 'application/pdf', size);
 

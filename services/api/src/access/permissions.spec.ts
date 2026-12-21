@@ -11,6 +11,16 @@ const target = (
   managerEmployeeId: string | null = null,
 ): RecordTarget => ({ employeeId, managerEmployeeId });
 
+describe('can defects:report', () => {
+  it.each(['employee', 'manager', 'hr_admin'] as Role[])('allows %s without an employee row (AC1)', (role) => {
+    expect(can(actor(role, null), 'defects:report')).toBe(true);
+  });
+
+  it('refuses the read-only executive (AC2)', () => {
+    expect(can(actor('read_only_executive'), 'defects:report')).toBe(false);
+  });
+});
+
 describe('can', () => {
   it('lets an employee read their own record (AC1)', () => {
     expect(can(actor('employee'), 'record:read', target('e1', 'e9'))).toBe(

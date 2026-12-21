@@ -8,7 +8,8 @@ export type Action =
   | 'admin:view'
   | 'employees:search'
   | 'employees:create'
-  | 'expenses:write';
+  | 'expenses:write'
+  | 'defects:report';
 
 export interface Actor {
   id: string;
@@ -48,6 +49,9 @@ export function can(
       return actor.role !== 'employee';
     case 'expenses:write':
       return actor.employeeId !== null && actor.role !== 'read_only_executive';
+    case 'defects:report':
+      // Any signed-in role but the executive; no employee row needed.
+      return actor.role !== 'read_only_executive';
     case 'employees:search':
     case 'employees:create':
     case 'admin:view':

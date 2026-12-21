@@ -3,6 +3,7 @@ import { ActivatePage } from "./auth/ActivatePage";
 import { ForgotPasswordPage } from "./auth/ForgotPasswordPage";
 import { ResetPasswordPage } from "./auth/ResetPasswordPage";
 import { SignInPage } from "./auth/SignInPage";
+import { DefectsPage } from "./defects/DefectsPage";
 import { EmployeeCreatePage } from "./employees/EmployeeCreatePage";
 import { EmployeeRecordPage } from "./employees/EmployeeRecordPage";
 import { EmployeesPage } from "./employees/EmployeesPage";
@@ -18,6 +19,7 @@ function Shell() {
   if (path === "/shop") return <ShoppingPage />;
   if (path === "/employees") return <EmployeesPage />;
   if (path === "/expenses") return <ExpensesPage />;
+  if (path === "/defects") return <DefectsPage role={user.role} />;
   if (path === "/employees/new") return <EmployeeCreatePage />;
   const recordId = path.match(/^\/employees\/([^/]+)$/)?.[1];
   if (recordId) return <EmployeeRecordPage id={recordId} role={user.role} />;

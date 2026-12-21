@@ -8,6 +8,7 @@ import {
   type FormValues,
 } from "./EmployeeFormFields";
 import { Icon } from "./Icon";
+import { RecordDocuments } from "./RecordDocuments";
 import { RecordsLayout } from "./RecordsLayout";
 import { navigate } from "./navigate";
 import {
@@ -235,6 +236,7 @@ export function EmployeeRecordPage({ id, role }: { id: string; role: Role }) {
               </dl>
             </section>
           </div>
+          <RecordDocuments employeeId={id} role={role} />
         </>
       )}
     </RecordsLayout>

@@ -59,3 +59,21 @@
   .input, .select { min-height: 44px; }
   .result-row { flex-wrap: wrap; }
 }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.documents { margin-top: var(--space-4); }
+.role-line { margin-bottom: var(--space-3); }
+.upload { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); background: var(--color-bg-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.upload-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.upload-row .field { flex: 1 1 12rem; }
+.field-error { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--font-size-sm); color: var(--color-fg); }
+.field-error .icon { flex: none; margin-top: 2px; color: var(--color-danger); }
+.doc-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.doc-row { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); }
+.doc-row + .doc-row { border-top: 1px solid var(--color-border); }
+.doc-row.is-new { background: var(--color-success-subtle); }
+.doc-row.is-new .muted { color: var(--color-fg); }
+.col { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--font-size-sm); overflow-wrap: anywhere; }
+.col.main { flex: 1 1 16rem; }
+.col.side { flex: 1 1 12rem; }
+.doc-name { font-weight: var(--font-weight-semibold); }
+.empty-state { text-align: center; }

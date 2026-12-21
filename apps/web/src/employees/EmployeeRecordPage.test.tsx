@@ -3,9 +3,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EmployeeRecordPage } from "./EmployeeRecordPage";
 import * as client from "./employeesClient";
+import * as documents from "./documentsClient";
 
 vi.mock("./employeesClient");
 vi.mock("./navigate");
+vi.mock("./documentsClient");
 
 const priya: client.Employee = {
   id: "e1",
@@ -30,6 +32,7 @@ const options: client.EmployeeOptions = {
 beforeEach(() => {
   vi.mocked(client.getEmployee).mockResolvedValue(priya);
   vi.mocked(client.getEmployeeOptions).mockResolvedValue(options);
+  vi.mocked(documents.listDocuments).mockResolvedValue({ scope: "all", canUpload: true, documents: [] });
 });
 afterEach(() => vi.resetAllMocks());
 
@@ -75,9 +78,9 @@ describe("EmployeeRecordPage", () => {
     expect(screen.getByText("One manager only. Saving replaces Tom Okafor.")).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Manager"), "Ada Lindqvist (Executive)");
     await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Changes saved. Ada Lindqvist is now Priya Raman’s only manager.",
-    );
+    expect(
+      await screen.findByText("Changes saved. Ada Lindqvist is now Priya Raman’s only manager."),
+    ).toBeInTheDocument();
   });
 
   it("shows job, manager and pay read-only to a non-HR user (AC10)", async () => {

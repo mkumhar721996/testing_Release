@@ -22,6 +22,10 @@ export class Employee {
   @Column({ type: 'uuid', nullable: true })
   managerId!: string | null;
 
+  /** The Team this employee belongs to; it decides which products' defects they see. */
+  @Column({ type: 'uuid', nullable: true })
+  teamId!: string | null;
+
   @Column({ type: 'varchar', nullable: true })
   jobTitle!: string | null;
 

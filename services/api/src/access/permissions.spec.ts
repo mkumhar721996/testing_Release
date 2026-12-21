@@ -124,3 +124,23 @@ describe('expenses:write', () => {
     expect(can(actor('employee', null), 'expenses:write')).toBe(false);
   });
 });
+
+describe('defects:read and defects:comment', () => {
+  it('grants both to every role except commenting for the read-only executive', () => {
+    for (const role of [
+      'employee',
+      'manager',
+      'hr_admin',
+      'read_only_executive',
+    ] as Role[]) {
+      expect(can(actor(role), 'defects:read')).toBe(true);
+    }
+    for (const role of ['employee', 'manager', 'hr_admin'] as Role[]) {
+      expect(can(actor(role), 'defects:comment')).toBe(true);
+    }
+  });
+
+  it('refuses a read-only session defects:comment', () => {
+    expect(can(actor('read_only_executive'), 'defects:comment')).toBe(false);
+  });
+});

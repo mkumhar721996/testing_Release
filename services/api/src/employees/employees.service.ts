@@ -14,8 +14,16 @@ import {
   EmployeeFields,
   EmployeeInput,
   ManagerOption,
+  parseContactInput,
   parseEmployeeInput,
 } from './employee-input';
+import { Actor } from '../access/permissions';
+
+/** An employee as a caller may see it: hrNotes only for HR admins. */
+export type EmployeeView = Omit<Employee, 'hrNotes'> & {
+  hrNotes?: string | null;
+  managerName?: string | null;
+};
 
 const SEARCH_LIMIT = 50;
 const PG_UNIQUE_VIOLATION = '23505';
@@ -130,6 +138,43 @@ export class EmployeesService {
     } catch (err) {
       throw await this.translate(err, fields.contactEmail);
     }
+  }
+
+  /** Self-service edit: only the contact fields, on the caller's own record. */
+  async updateOwnContact(
+    employeeId: string,
+    body: unknown,
+    actorUserId: string,
+  ): Promise<Employee | null> {
+    const fields = parseContactInput(body);
+    try {
+      return await this.dataSource.transaction(async (em) => {
+        if (!(await em.existsBy(Employee, { id: employeeId }))) return null;
+        await em.update(Employee, { id: employeeId }, { ...fields });
+        await this.audit(em, actorUserId, 'update', employeeId, fields);
+        return em.findOneBy(Employee, { id: employeeId });
+      });
+    } catch (err) {
+      throw await this.translate(err, fields.contactEmail);
+    }
+  }
+
+  /** The one place that decides HR-only visibility: notes go to HR admins only. */
+  toView(employee: Employee, actor: Actor): EmployeeView {
+    if (actor.role === 'hr_admin') return employee;
+    const { hrNotes: _hidden, ...view } = employee;
+    return view;
+  }
+
+  /** The caller's own record, with the manager's name resolved server-side. */
+  async toOwnView(employee: Employee, actor: Actor): Promise<EmployeeView> {
+    const manager = employee.managerId
+      ? await this.employees.findOneBy({ id: employee.managerId })
+      : null;
+    return {
+      ...this.toView(employee, actor),
+      managerName: manager?.displayName ?? null,
+    };
   }
 
   rename(

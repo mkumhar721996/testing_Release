@@ -7,6 +7,7 @@ import {
   valuesFrom,
   type FormValues,
 } from "./EmployeeFormFields";
+import { formatPay } from "./formatPay";
 import { Icon } from "./Icon";
 import { RecordDocuments } from "./RecordDocuments";
 import { RecordsLayout } from "./RecordsLayout";
@@ -21,15 +22,6 @@ import {
 
 const NO_OPTIONS: EmployeeOptions = { departments: [], managers: [] };
 const dash = (v: string | null) => v || "—";
-
-function formatPay(e: Employee) {
-  if (e.payAnnualMinor === null) return "—";
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency: e.payCurrency ?? "GBP",
-    minimumFractionDigits: e.payAnnualMinor % 100 === 0 ? 0 : 2,
-  }).format(e.payAnnualMinor / 100);
-}
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; employee: Employee };
 

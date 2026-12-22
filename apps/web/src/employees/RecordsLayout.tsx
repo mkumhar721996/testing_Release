@@ -4,7 +4,7 @@ import { Icon } from "./Icon";
 // Sidebar sections in the order the UI guidelines set. Only Records is live.
 const SECTIONS = [
   { id: "dashboard", label: "Dashboard" },
-  { id: "records", label: "Records", href: "/employees" },
+  { id: "records", label: "Records", href: true },
   { id: "tasks", label: "Tasks" },
   { id: "reports", label: "Reports" },
   { id: "audit-log", label: "Audit Log" },
@@ -12,7 +12,14 @@ const SECTIONS = [
 ] as const;
 
 /** Prototype shell for the Records screens: sidebar plus slim top bar. */
-export function RecordsLayout({ children }: { children: ReactNode }) {
+export function RecordsLayout({
+  children,
+  recordsHref = "/employees",
+}: {
+  children: ReactNode;
+  /** Where the Records link goes; an employee's lands on their own record. */
+  recordsHref?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="app">
@@ -21,7 +28,7 @@ export function RecordsLayout({ children }: { children: ReactNode }) {
         <nav className="side-nav" aria-label="Main">
           {SECTIONS.map((section) =>
             "href" in section ? (
-              <a key={section.id} className="side-link" href={section.href} aria-current="page">
+              <a key={section.id} className="side-link" href={recordsHref} aria-current="page">
                 {section.label}
               </a>
             ) : (

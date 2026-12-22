@@ -46,6 +46,14 @@ export class Employee {
   @Column({ type: 'varchar', nullable: true })
   phone!: string | null;
 
+  /** Home address; a contact detail the employee edits themselves. */
+  @Column({ type: 'text', nullable: true })
+  address!: string | null;
+
+  /** HR-only notes; never serialised to a non-HR caller (see EmployeesService.toView). */
+  @Column({ type: 'text', nullable: true })
+  hrNotes!: string | null;
+
   /** Set when HR marks the employee as having left; null while employed. */
   @Column({ type: 'timestamptz', nullable: true })
   leftAt!: Date | null;

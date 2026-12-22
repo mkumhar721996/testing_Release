@@ -7,6 +7,7 @@ import { DirectReportsPage } from "./employees/DirectReportsPage";
 import { EmployeeCreatePage } from "./employees/EmployeeCreatePage";
 import { EmployeeRecordPage } from "./employees/EmployeeRecordPage";
 import { EmployeesPage } from "./employees/EmployeesPage";
+import { MyRecordPage } from "./employees/MyRecordPage";
 import { ExpensesPage } from "./expenses/ExpensesPage";
 import { Navigation } from "./nav/Navigation";
 import { ShoppingPage } from "./shop/ShoppingPage";
@@ -22,6 +23,9 @@ function Shell() {
   if (path === "/expenses") return <ExpensesPage />;
   if (path === "/employees/new") return <EmployeeCreatePage />;
   const recordId = path.match(/^\/employees\/([^/]+)$/)?.[1];
+  // "me" is matched before any id, so it is never fetched as a record id.
+  if (recordId === "me") return <MyRecordPage />;
+  if (recordId && user.role === "employee") return <MyRecordPage recordId={recordId} />;
   if (recordId) return <EmployeeRecordPage id={recordId} role={user.role} />;
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50">
@@ -31,6 +35,11 @@ function Shell() {
       <a href="/shop" className="text-slate-900 underline">
         Shop
       </a>
+      {user.role === "employee" && (
+        <a href="/employees/me" className="text-slate-900 underline">
+          My record
+        </a>
+      )}
       <button onClick={signOut} className="rounded bg-slate-900 px-4 py-2 text-white">
         Sign out
       </button>

@@ -28,13 +28,30 @@ export class EmployeesController {
     if (!req.actor.employeeId) {
       throw new ForbiddenException({ code: 'forbidden' });
     }
-    return this.employees.findById(req.actor.employeeId);
+    const employee = await this.employees.findById(req.actor.employeeId);
+    return employee && this.employees.toOwnView(employee, req.actor);
+  }
+
+  /** Declared before `:id` so "me" is never taken as a record id. */
+  @Patch('me/contact')
+  async updateMyContact(@Req() req: { actor: Actor }, @Body() body: unknown) {
+    if (!req.actor.employeeId) {
+      throw new ForbiddenException({ code: 'forbidden' });
+    }
+    const updated = await this.employees.updateOwnContact(
+      req.actor.employeeId,
+      body,
+      req.actor.id,
+    );
+    if (!updated) throw new NotFoundException({ code: 'not_found' });
+    return this.employees.toOwnView(updated, req.actor);
   }
 
   @Get()
   @RequirePermission('employees:search')
-  list(@Query('q') q?: string) {
-    return this.employees.search(typeof q === 'string' ? q : '');
+  async list(@Req() req: { actor: Actor }, @Query('q') q?: string) {
+    const found = await this.employees.search(typeof q === 'string' ? q : '');
+    return found.map((e) => this.employees.toView(e, req.actor));
   }
 
   @Get('options')
@@ -51,14 +68,19 @@ export class EmployeesController {
 
   @Post()
   @RequirePermission('employees:create')
-  create(@Req() req: { actor: Actor }, @Body() body: Partial<EmployeeInput>) {
-    return this.employees.create(body, req.actor.id);
+  async create(
+    @Req() req: { actor: Actor },
+    @Body() body: Partial<EmployeeInput>,
+  ) {
+    const created = await this.employees.create(body, req.actor.id);
+    return this.employees.toView(created, req.actor);
   }
 
   @Get(':id')
   @RequirePermission('record:read')
-  get(@Param('id') id: string) {
-    return this.employees.findById(id);
+  async get(@Req() req: { actor: Actor }, @Param('id') id: string) {
+    const employee = await this.employees.findById(id);
+    return employee && this.employees.toView(employee, req.actor);
   }
 
   @Patch(':id')
@@ -70,6 +92,6 @@ export class EmployeesController {
   ) {
     const updated = await this.employees.update(id, body, req.actor.id);
     if (!updated) throw new NotFoundException({ code: 'not_found' });
-    return updated;
+    return this.employees.toView(updated, req.actor);
   }
 }

@@ -1,5 +1,5 @@
 import { Role } from '../auth/role';
-import { Actor, can, RecordTarget } from './permissions';
+import { Actor, can, canBeAssignee, RecordTarget } from './permissions';
 
 const actor = (role: Role, employeeId: string | null = 'e1'): Actor => ({
   id: 'u1',
@@ -130,5 +130,50 @@ describe('expenses:write', () => {
   it('refuses the read-only executive and users without an employee', () => {
     expect(can(actor('read_only_executive'), 'expenses:write')).toBe(false);
     expect(can(actor('employee', null), 'expenses:write')).toBe(false);
+  });
+});
+
+describe('defect permissions', () => {
+  const ROLES: Role[] = ['employee', 'manager', 'hr_admin', 'read_only_executive'];
+  const MANAGERS: Role[] = ['manager', 'hr_admin'];
+  const OTHERS: Role[] = ['employee', 'read_only_executive'];
+
+  it.each<Role>(['employee', 'manager', 'hr_admin'])(
+    'lets %s report a defect (AC1)',
+    (r) => {
+      expect(can(actor(r), 'defects:report')).toBe(true);
+    },
+  );
+
+  it('refuses read_only_executive reporting (AC2)', () => {
+    expect(can(actor('read_only_executive'), 'defects:report')).toBe(false);
+  });
+
+  it.each(MANAGERS)('lets %s assign a defect (AC3)', (r) => {
+    expect(can(actor(r), 'defects:assign')).toBe(true);
+  });
+
+  it.each(MANAGERS)('lets %s change defect status (AC4, AC8, AC9)', (r) => {
+    expect(can(actor(r), 'defects:change-status')).toBe(true);
+  });
+
+  it.each(OTHERS)('refuses %s assign and change-status (AC5, AC8, AC9)', (r) => {
+    expect(can(actor(r), 'defects:assign')).toBe(false);
+    expect(can(actor(r), 'defects:change-status')).toBe(false);
+  });
+
+  it.each(ROLES)('lets %s read defects without an employee link (AC6)', (r) => {
+    expect(can(actor(r, null), 'defects:read')).toBe(true);
+  });
+
+  it('allows only manager and hr_admin as assignees (AC7)', () => {
+    expect(ROLES.filter(canBeAssignee)).toEqual(['manager', 'hr_admin']);
+  });
+
+  it.each(ROLES)('lets only manager and hr_admin close, as %s (AC10)', (r) => {
+    expect(can(actor(r), 'defects:close')).toBe(MANAGERS.includes(r));
+    expect(can(actor(r), 'defects:close')).toBe(
+      can(actor(r), 'defects:change-status'),
+    );
   });
 });

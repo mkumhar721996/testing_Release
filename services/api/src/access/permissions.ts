@@ -9,7 +9,9 @@ export type Action =
   | 'employees:search'
   | 'employees:create'
   | 'reports:read'
-  | 'expenses:write';
+  | 'expenses:write'
+  | 'documents:read'
+  | 'documents:upload';
 
 export interface Actor {
   id: string;
@@ -51,6 +53,16 @@ export function can(
       return actor.role === 'manager' && actor.employeeId !== null;
     case 'expenses:write':
       return actor.employeeId !== null && actor.role !== 'read_only_executive';
+    case 'documents:read':
+      // HR sees all, an employee only their own record, a manager none.
+      return (
+        actor.role === 'hr_admin' ||
+        (actor.role === 'employee' &&
+          actor.employeeId !== null &&
+          target?.employeeId === actor.employeeId)
+      );
+    case 'documents:upload':
+      return actor.role === 'hr_admin' && target !== undefined;
     case 'employees:search':
     case 'employees:create':
     case 'admin:view':

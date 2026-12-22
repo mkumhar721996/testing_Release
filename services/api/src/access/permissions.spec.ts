@@ -132,3 +132,31 @@ describe('expenses:write', () => {
     expect(can(actor('employee', null), 'expenses:write')).toBe(false);
   });
 });
+
+describe('can > documents', () => {
+  it('lets HR read and upload on any record', () => {
+    const hr = actor('hr_admin');
+    expect(can(hr, 'documents:read', target('e2'))).toBe(true);
+    expect(can(hr, 'documents:upload', target('e2'))).toBe(true);
+  });
+
+  it('lets an employee read only their own record and never upload (AC3, AC4)', () => {
+    const e = actor('employee', 'e1');
+    expect(can(e, 'documents:read', target('e1'))).toBe(true);
+    expect(can(e, 'documents:read', target('e2'))).toBe(false);
+    expect(can(e, 'documents:upload', target('e1'))).toBe(false);
+  });
+
+  it('gives a manager none, even for a report or their own record (AC5)', () => {
+    const m = actor('manager', 'm1');
+    expect(can(m, 'documents:read', target('e1', 'm1'))).toBe(false);
+    expect(can(m, 'documents:read', target('m1'))).toBe(false);
+    expect(can(m, 'documents:upload', target('e1', 'm1'))).toBe(false);
+  });
+
+  it('refuses an employee with no employee record', () => {
+    expect(can(actor('employee', null), 'documents:read', target('e1'))).toBe(
+      false,
+    );
+  });
+});

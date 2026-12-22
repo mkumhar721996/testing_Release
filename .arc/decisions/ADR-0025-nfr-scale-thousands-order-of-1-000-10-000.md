@@ -11,7 +11,10 @@ component_id: null
 needs_dedicated_tracking: true
 rule: Size the system for thousands of users; revisit the design if load grows an
   order of magnitude beyond that.
-evidence: 'Human: ''99.9% uptime, Multi-AZ, RPO 15m / RTO 1h, thousands of users'''
+evidence:
+- type: note
+  ref: 'Human: ''99.9% uptime, Multi-AZ, RPO 15m / RTO 1h, thousands of users'''
+draft_key: nfrs|scale|
 ---
 
 ## Context

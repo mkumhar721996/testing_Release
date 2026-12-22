@@ -9,7 +9,10 @@ rule: Keep one API Service that the Web App calls directly; add a gateway or BFF
   through a new architecture decision.
 decision: A single API Service, called directly by the Web App; no gateway or BFF
   component
-evidence: recommended default, accepted by the human without review
+evidence:
+- type: note
+  ref: recommended default, accepted by the human without review
+draft_key: cross_cutting_concerns|api shape
 ---
 
 ## Context

@@ -25,6 +25,7 @@ evidence:
 basis: stated
 supersedes:
 - ADR-0019
+draft_key: components|object storage
 ---
 
 ## Context

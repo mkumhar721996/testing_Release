@@ -17,6 +17,7 @@ rule: The API Service hands background work to the Worker only by enqueuing jobs
 evidence:
 - type: note
   ref: 'Human: ''Amazon SQS'''
+draft_key: components|job queue
 ---
 
 ## Context

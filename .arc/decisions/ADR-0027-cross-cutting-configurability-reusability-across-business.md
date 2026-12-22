@@ -9,7 +9,10 @@ rule: Business-domain specifics are expressed as configuration, not hard-coded p
   use case.
 decision: Entities, workflows and settings are configurable metadata, not hard-coded
   per domain
-evidence: 'Human: ''configurable so that it can support different business use cases'''
+evidence:
+- type: note
+  ref: 'Human: ''configurable so that it can support different business use cases'''
+draft_key: cross_cutting_concerns|configurability & reusability across business domains
 ---
 
 ## Context

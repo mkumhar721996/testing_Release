@@ -47,6 +47,7 @@ evidence:
 basis: stated
 supersedes:
 - ADR-0034
+draft_key: components|web app
 ---
 
 ## Context

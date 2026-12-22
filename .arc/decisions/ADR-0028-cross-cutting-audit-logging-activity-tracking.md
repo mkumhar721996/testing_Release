@@ -9,7 +9,10 @@ rule: Every change to a business record is written to the audit trail by the API
   in the same operation.
 decision: API Service writes change and access events to an audit trail in the Relational
   Database
-evidence: 'Human: ''Audit logs and activity tracking'''
+evidence:
+- type: note
+  ref: 'Human: ''Audit logs and activity tracking'''
+draft_key: cross_cutting_concerns|audit logging & activity tracking
 ---
 
 ## Context

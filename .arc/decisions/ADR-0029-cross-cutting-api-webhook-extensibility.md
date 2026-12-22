@@ -8,7 +8,10 @@ component_id: null
 rule: Third-party integrations use the API's inbound endpoints and outbound webhooks,
   never direct data access.
 decision: Inbound API endpoints and outbound webhook framework in the API Service
-evidence: 'Human: ''API/Webhook framework'''
+evidence:
+- type: note
+  ref: 'Human: ''API/Webhook framework'''
+draft_key: cross_cutting_concerns|api/webhook extensibility
 ---
 
 ## Context

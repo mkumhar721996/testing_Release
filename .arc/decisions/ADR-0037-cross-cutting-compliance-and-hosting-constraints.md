@@ -19,6 +19,7 @@ evidence:
 basis: stated
 supersedes:
 - ADR-0032
+draft_key: cross_cutting_concerns|compliance and hosting constraints
 ---
 
 ## Decision

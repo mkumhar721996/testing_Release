@@ -2,8 +2,8 @@
 id: ADR-0043
 category: component
 title: API Service
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0046
 component_id: comp_api_service
 responsibility: 'NestJS backend: server-side role enforcement, employee records, leave,
   expenses and approvals, defect tracking, organization and consultant data, in-app

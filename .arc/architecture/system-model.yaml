@@ -1,20 +1,19 @@
 schema: 1
-revision: 1
+revision: 2
 based_on:
-  revision: null
-  ref: ''
+  revision: 1
+  ref: run:run_9982457e22cf
 provenance:
   source: architecture-bootstrap
-  work_item_id: TESTING-BROWN-17-CHORE-006
-  run_id: run_9982457e22cf
-  ref: run:run_9982457e22cf
+  work_item_id: BROWN-22-CHORE-002
+  run_id: run_23944b89d8f9
+  ref: run:run_23944b89d8f9
 nodes:
 - id: component:api-service
   name: API Service
   kind: api_service
-  layer: apis
-  zone: application
-  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  layer: ''
+  repo: conn-github-1787ba431a0446099c13073397f90bf6
   directory: services/api
   owner: ''
   tech:
@@ -23,10 +22,11 @@ nodes:
     language: JavaScript/TypeScript
     package_manager: pnpm
     testing_tool_unit: jest
-  responsibility: 'NestJS backend: server-side role enforcement, employee records, leave, expenses and
-    approvals, defect tracking, organization and consultant data, in-app alerts, onboarding, recruitment
-    and review records, document and attachment metadata, user and role administration, audit logging,
-    dashboards, reports and exports, plus chat and shopping modules; PostgreSQL via TypeORM'
+  responsibility: 'NestJS backend (23 routes): server-side role enforcement, employee records, leave,
+    expenses and approvals, defect tracking, organization and consultant data, in-app alerts, onboarding,
+    recruitment and review records, document and attachment metadata, user and role administration, audit
+    logging, dashboards, reports and exports, plus chat and shopping modules; PostgreSQL via TypeORM,
+    documents and receipts in S3, sign-in and user admin via Cognito'
   serves:
   - TESTING-BROWN-17-EPIC-003
   - TESTING-BROWN-17-EPIC-004
@@ -51,26 +51,25 @@ nodes:
   rule: Business records and audit logs are written only through the API Service, which applies role checks
     on every request.
   adrs:
-  - ADR-0043
+  - ADR-0046
   status: existing
   external: false
 - id: component:identity-provider
   name: Identity Provider
   kind: managed_service
-  layer: services
-  zone: external
-  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  layer: external
+  repo: conn-github-1787ba431a0446099c13073397f90bf6
   directory: ''
   owner: ''
   tech:
-    managed_service: AWS Cognito (OIDC/SAML)
+    managed_service: Amazon Cognito
   responsibility: Authentication via OIDC/SAML; AWS Cognito initially, swappable for Entra ID, Okta, Keycloak
     or any OIDC/SAML provider
   serves:
-  - TESTING-BROWN-17-EPIC-003
-  - TESTING-BROWN-17-EPIC-007
-  - TESTING-BROWN-17-EPIC-009
-  - TESTING-BROWN-17-EPIC-017
+  - TESTING-RELEASE-EPIC-003
+  - TESTING-RELEASE-EPIC-009
+  - TESTING-RELEASE-STORY-019
+  - TESTING-RELEASE-STORY-028
   rule: Authentication uses standard OIDC/SAML only, so the provider can be replaced without application
     code changes.
   adrs:
@@ -80,22 +79,17 @@ nodes:
 - id: component:job-queue
   name: Job Queue
   kind: infrastructure
-  layer: services
-  zone: data
-  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  layer: ''
+  repo: conn-github-1787ba431a0446099c13073397f90bf6
   directory: ''
   owner: ''
   tech:
     managed_service: Amazon SQS
   responsibility: Queues async work between API Service and Worker; runs on Amazon SQS
   serves:
-  - TESTING-BROWN-17-EPIC-005
-  - TESTING-BROWN-17-EPIC-011
-  - TESTING-BROWN-17-EPIC-015
-  - TESTING-BROWN-17-EPIC-016
-  - TESTING-BROWN-17-EPIC-019
-  - TESTING-BROWN-17-EPIC-021
-  - TESTING-BROWN-17-EPIC-022
+  - TESTING-RELEASE-EPIC-005
+  - TESTING-RELEASE-EPIC-006
+  - TESTING-RELEASE-STORY-018
   rule: The API Service hands background work to the Worker only by enqueuing jobs on the Job Queue.
   adrs:
   - ADR-0020
@@ -104,9 +98,8 @@ nodes:
 - id: component:object-storage
   name: Object Storage
   kind: infrastructure
-  layer: services
-  zone: data
-  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  layer: ''
+  repo: conn-github-1787ba431a0446099c13073397f90bf6
   directory: ''
   owner: ''
   tech:
@@ -126,9 +119,8 @@ nodes:
 - id: component:relational-database
   name: Relational Database
   kind: infrastructure
-  layer: services
-  zone: data
-  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  layer: ''
+  repo: conn-github-1787ba431a0446099c13073397f90bf6
   directory: ''
   owner: ''
   tech:
@@ -136,26 +128,14 @@ nodes:
   responsibility: Primary store for business records, users, roles, master data, workflow state, audit
     logs; runs on PostgreSQL (Amazon RDS)
   serves:
-  - TESTING-BROWN-17-EPIC-003
-  - TESTING-BROWN-17-EPIC-004
-  - TESTING-BROWN-17-EPIC-005
-  - TESTING-BROWN-17-EPIC-006
-  - TESTING-BROWN-17-EPIC-007
-  - TESTING-BROWN-17-EPIC-008
-  - TESTING-BROWN-17-EPIC-009
-  - TESTING-BROWN-17-EPIC-010
-  - TESTING-BROWN-17-EPIC-011
-  - TESTING-BROWN-17-EPIC-012
-  - TESTING-BROWN-17-EPIC-013
-  - TESTING-BROWN-17-EPIC-014
-  - TESTING-BROWN-17-EPIC-015
-  - TESTING-BROWN-17-EPIC-016
-  - TESTING-BROWN-17-EPIC-017
-  - TESTING-BROWN-17-EPIC-018
-  - TESTING-BROWN-17-EPIC-019
-  - TESTING-BROWN-17-EPIC-020
-  - TESTING-BROWN-17-EPIC-021
-  - TESTING-BROWN-17-EPIC-022
+  - TESTING-RELEASE-EPIC-003
+  - TESTING-RELEASE-EPIC-004
+  - TESTING-RELEASE-EPIC-005
+  - TESTING-RELEASE-EPIC-006
+  - TESTING-RELEASE-EPIC-007
+  - TESTING-RELEASE-EPIC-008
+  - TESTING-RELEASE-EPIC-010
+  - TESTING-RELEASE-EPIC-011
   rule: Relational business data lives only in the Relational Database, inside us-east-1.
   adrs:
   - ADR-0004
@@ -164,9 +144,8 @@ nodes:
 - id: component:web-app
   name: Web App
   kind: web_ui
-  layer: clients
-  zone: client
-  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  layer: ''
+  repo: conn-github-1787ba431a0446099c13073397f90bf6
   directory: apps/web
   owner: ''
   tech:
@@ -209,9 +188,8 @@ nodes:
 - id: component:worker
   name: Worker
   kind: worker
-  layer: workers
-  zone: application
-  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  layer: ''
+  repo: conn-github-1787ba431a0446099c13073397f90bf6
   directory: services/worker
   owner: ''
   tech:
@@ -220,7 +198,8 @@ nodes:
     testing_tool_unit: jest
   responsibility: 'Background jobs from the Job Queue: alert fan-out, email notifications and reminders
     for leave and onboarding tasks, bulk import of about 600 staff from a spreadsheet with account creation,
-    report generation, and reimbursement and spend exports'
+    report generation, and reimbursement and spend exports. Today only a stub (services/worker/src/index.ts)
+    with no queue, email, database or Cognito client; all of its work is still to be built.'
   serves:
   - TESTING-BROWN-17-EPIC-005
   - TESTING-BROWN-17-EPIC-011
@@ -232,14 +211,13 @@ nodes:
   rule: Background and long-running work runs in the Worker via the Job Queue, never inside API request
     handling.
   adrs:
-  - ADR-0044
+  - ADR-0047
   status: existing
   external: false
 - id: external:amazon-ses
   name: Amazon Ses
   kind: external_system
-  layer: other
-  zone: external
+  layer: ''
   repo: ''
   directory: ''
   owner: ''
@@ -253,8 +231,7 @@ nodes:
 - id: external:chat-notification-webhooks
   name: Chat Notification Webhooks
   kind: external_system
-  layer: other
-  zone: external
+  layer: ''
   repo: ''
   directory: ''
   owner: ''
@@ -276,7 +253,7 @@ edges:
   status: planned
   adrs:
   - ADR-0021
-  - ADR-0043
+  - ADR-0046
 - id: component:api-service>component:job-queue
   from: component:api-service
   to: component:job-queue
@@ -287,7 +264,7 @@ edges:
   status: planned
   adrs:
   - ADR-0020
-  - ADR-0043
+  - ADR-0046
 - id: component:api-service>component:object-storage
   from: component:api-service
   to: component:object-storage
@@ -298,7 +275,7 @@ edges:
   status: planned
   adrs:
   - ADR-0041
-  - ADR-0043
+  - ADR-0046
 - id: component:api-service>component:relational-database
   from: component:api-service
   to: component:relational-database
@@ -309,7 +286,7 @@ edges:
   status: planned
   adrs:
   - ADR-0004
-  - ADR-0043
+  - ADR-0046
 - id: component:web-app>component:api-service
   from: component:web-app
   to: component:api-service
@@ -320,7 +297,7 @@ edges:
   status: planned
   adrs:
   - ADR-0042
-  - ADR-0043
+  - ADR-0046
 - id: component:web-app>component:identity-provider
   from: component:web-app
   to: component:identity-provider
@@ -342,7 +319,7 @@ edges:
   status: planned
   adrs:
   - ADR-0021
-  - ADR-0044
+  - ADR-0047
 - id: component:worker>component:job-queue
   from: component:worker
   to: component:job-queue
@@ -353,7 +330,7 @@ edges:
   status: planned
   adrs:
   - ADR-0020
-  - ADR-0044
+  - ADR-0047
 - id: component:worker>component:object-storage
   from: component:worker
   to: component:object-storage
@@ -364,7 +341,7 @@ edges:
   status: planned
   adrs:
   - ADR-0041
-  - ADR-0044
+  - ADR-0047
 - id: component:worker>component:relational-database
   from: component:worker
   to: component:relational-database
@@ -375,7 +352,7 @@ edges:
   status: planned
   adrs:
   - ADR-0004
-  - ADR-0044
+  - ADR-0047
 - id: component:worker>external:amazon-ses
   from: component:worker
   to: external:amazon-ses
@@ -385,7 +362,7 @@ edges:
   label: ''
   status: existing
   adrs:
-  - ADR-0044
+  - ADR-0047
 - id: component:worker>external:chat-notification-webhooks
   from: component:worker
   to: external:chat-notification-webhooks
@@ -395,7 +372,7 @@ edges:
   label: ''
   status: existing
   adrs:
-  - ADR-0044
+  - ADR-0047
 boundaries: []
 history:
 - revision: 1
@@ -406,3 +383,16 @@ history:
   work_item_id: TESTING-BROWN-17-CHORE-006
   run_id: run_9982457e22cf
   ref: run:run_9982457e22cf
+- revision: 2
+  based_on:
+    revision: 1
+    ref: run:run_9982457e22cf
+  source: architecture-bootstrap
+  work_item_id: BROWN-22-CHORE-002
+  run_id: run_23944b89d8f9
+  ref: run:run_23944b89d8f9
+  at: '2026-12-22T07:02:42.100882+00:00'
+  by: usr_664163e8e635
+  summary: 'Refresh the architecture from the repository: survey the code as it is now and update the
+    accepted architecture where the code differs (new, removed or changed components, seams and decisions).
+    Keep w'

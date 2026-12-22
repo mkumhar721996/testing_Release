@@ -2,15 +2,18 @@ version: 2
 components:
   comp_web_app:
     name: Web App
-    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
+    repo_ref: conn-github-1787ba431a0446099c13073397f90bf6
     kind: web_ui
     directory: apps/web
     integrations:
     - to: comp_api_service
       interaction: sync
       via: http
+      contract:
+        kind: openapi
+        path: services/api/docs/employees.openapi.yaml
       status: planned
-      evidence: Web App calls the API directly
+      evidence: apps/web/src/employees/employeesClient.ts
       label: HTTPS/JSON
     - to: comp_identity_provider
       interaction: sync
@@ -18,7 +21,6 @@ components:
       status: planned
       evidence: TESTING-RELEASE-STORY-028
       label: OIDC sign-in
-    zone: client
     serves:
     - TESTING-BROWN-17-EPIC-003
     - TESTING-BROWN-17-EPIC-004
@@ -53,7 +55,7 @@ components:
         testing_tool_unit: vitest
   comp_api_service:
     name: API Service
-    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
+    repo_ref: conn-github-1787ba431a0446099c13073397f90bf6
     kind: api_service
     directory: services/api
     integrations:
@@ -61,13 +63,13 @@ components:
       interaction: sync
       via: postgresql
       status: planned
-      evidence: TESTING-RELEASE-EPIC-004
+      evidence: services/api/src/app/app.module.ts
       label: SQL
     - to: comp_object_storage
       interaction: sync
       via: s3
       status: planned
-      evidence: TESTING-RELEASE-STORY-017
+      evidence: services/api/src/documents/s3-document-storage.ts; services/api/src/expenses/s3-receipt-storage.ts
       label: documents
     - to: comp_job_queue
       interaction: async
@@ -79,10 +81,8 @@ components:
       interaction: sync
       via: http
       status: planned
-      evidence: 'Human: accounts are created in the app by HR admins and bulk import;
-        API Service and Worker hold Cognito admin rights'
+      evidence: services/api/src/auth/aws-cognito-auth.ts
       label: token + user admin
-    zone: application
     serves:
     - TESTING-BROWN-17-EPIC-003
     - TESTING-BROWN-17-EPIC-004
@@ -106,7 +106,7 @@ components:
     - TESTING-BROWN-17-EPIC-022
     rule: Business records and audit logs are written only through the API Service,
       which applies role checks on every request.
-    adr: ADR-0043
+    adr: ADR-0046
     stack:
       choices:
         database: PostgreSQL
@@ -117,7 +117,7 @@ components:
       notes: styling not applicable — API only; PostgreSQL via TypeORM (pg driver)
   comp_worker:
     name: Worker
-    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
+    repo_ref: conn-github-1787ba431a0446099c13073397f90bf6
     kind: worker
     directory: services/worker
     integrations:
@@ -153,7 +153,6 @@ components:
       interaction: sync
       status: planned
       evidence: 'Human: ''Notifications: Microsoft Teams and Slack webhooks'''
-    zone: application
     serves:
     - TESTING-BROWN-17-EPIC-005
     - TESTING-BROWN-17-EPIC-011
@@ -164,7 +163,7 @@ components:
     - TESTING-BROWN-17-EPIC-022
     rule: Background and long-running work runs in the Worker via the Job Queue, never
       inside API request handling.
-    adr: ADR-0044
+    adr: ADR-0047
     stack:
       choices:
         language: JavaScript/TypeScript
@@ -172,30 +171,17 @@ components:
         testing_tool_unit: jest
   comp_relational_database:
     name: Relational Database
-    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
+    repo_ref: conn-github-1787ba431a0446099c13073397f90bf6
     kind: infrastructure
-    zone: data
     serves:
-    - TESTING-BROWN-17-EPIC-003
-    - TESTING-BROWN-17-EPIC-004
-    - TESTING-BROWN-17-EPIC-005
-    - TESTING-BROWN-17-EPIC-006
-    - TESTING-BROWN-17-EPIC-007
-    - TESTING-BROWN-17-EPIC-008
-    - TESTING-BROWN-17-EPIC-009
-    - TESTING-BROWN-17-EPIC-010
-    - TESTING-BROWN-17-EPIC-011
-    - TESTING-BROWN-17-EPIC-012
-    - TESTING-BROWN-17-EPIC-013
-    - TESTING-BROWN-17-EPIC-014
-    - TESTING-BROWN-17-EPIC-015
-    - TESTING-BROWN-17-EPIC-016
-    - TESTING-BROWN-17-EPIC-017
-    - TESTING-BROWN-17-EPIC-018
-    - TESTING-BROWN-17-EPIC-019
-    - TESTING-BROWN-17-EPIC-020
-    - TESTING-BROWN-17-EPIC-021
-    - TESTING-BROWN-17-EPIC-022
+    - TESTING-RELEASE-EPIC-003
+    - TESTING-RELEASE-EPIC-004
+    - TESTING-RELEASE-EPIC-005
+    - TESTING-RELEASE-EPIC-006
+    - TESTING-RELEASE-EPIC-007
+    - TESTING-RELEASE-EPIC-008
+    - TESTING-RELEASE-EPIC-010
+    - TESTING-RELEASE-EPIC-011
     rule: Relational business data lives only in the Relational Database, inside us-east-1.
     adr: ADR-0004
     stack:
@@ -203,9 +189,8 @@ components:
         managed_service: PostgreSQL on Amazon RDS
   comp_object_storage:
     name: Object Storage
-    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
+    repo_ref: conn-github-1787ba431a0446099c13073397f90bf6
     kind: infrastructure
-    zone: data
     serves:
     - TESTING-BROWN-17-EPIC-004
     - TESTING-BROWN-17-EPIC-010
@@ -219,17 +204,12 @@ components:
         managed_service: Amazon S3
   comp_job_queue:
     name: Job Queue
-    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
+    repo_ref: conn-github-1787ba431a0446099c13073397f90bf6
     kind: infrastructure
-    zone: data
     serves:
-    - TESTING-BROWN-17-EPIC-005
-    - TESTING-BROWN-17-EPIC-011
-    - TESTING-BROWN-17-EPIC-015
-    - TESTING-BROWN-17-EPIC-016
-    - TESTING-BROWN-17-EPIC-019
-    - TESTING-BROWN-17-EPIC-021
-    - TESTING-BROWN-17-EPIC-022
+    - TESTING-RELEASE-EPIC-005
+    - TESTING-RELEASE-EPIC-006
+    - TESTING-RELEASE-STORY-018
     rule: The API Service hands background work to the Worker only by enqueuing jobs
       on the Job Queue.
     adr: ADR-0020
@@ -238,25 +218,23 @@ components:
         managed_service: Amazon SQS
   comp_identity_provider:
     name: Identity Provider
-    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
+    repo_ref: conn-github-1787ba431a0446099c13073397f90bf6
     kind: managed_service
     identity:
       provider: cognito
       hosting: managed
-      protocols:
-      - oidc
-      - saml
-      mfa: 'off'
       user_store: provider
-    zone: external
+      notes: The API Service calls Cognito admin APIs through a port (cognito-auth.port.ts),
+        so the provider stays swappable.
+    layer: external
     serves:
-    - TESTING-BROWN-17-EPIC-003
-    - TESTING-BROWN-17-EPIC-007
-    - TESTING-BROWN-17-EPIC-009
-    - TESTING-BROWN-17-EPIC-017
+    - TESTING-RELEASE-EPIC-003
+    - TESTING-RELEASE-EPIC-009
+    - TESTING-RELEASE-STORY-019
+    - TESTING-RELEASE-STORY-028
     rule: Authentication uses standard OIDC/SAML only, so the provider can be replaced
       without application code changes.
     adr: ADR-0021
     stack:
       choices:
-        managed_service: AWS Cognito (OIDC/SAML)
+        managed_service: Amazon Cognito

@@ -25,6 +25,12 @@
   --color-accent-subtle: #ede9fe; /** Low-emphasis accent fill: tag/chip background, highlighted rows. */
   --color-info: #0e7490; /** Informational state: neutral notices, in-progress items. */
   --color-info-subtle: #cffafe; /** Info badge/alert background. */
+  --color-teal: #0f766e; /** Categorical color for tags and chart series. Not a status color. */
+  --color-teal-subtle: #ccfbf1; /** Teal tag/chip background. */
+  --color-pink: #be185d; /** Categorical color for tags and chart series. Not a status color. */
+  --color-pink-subtle: #fce7f3; /** Pink tag/chip background. */
+  --color-indigo: #4338ca; /** Categorical color for tags and chart series. Not a status color. */
+  --color-indigo-subtle: #e0e7ff; /** Indigo tag/chip background. */
   --color-overlay: rgba(15, 23, 42, 0.5); /** Modal/drawer backdrop scrim. */
   --space-1: 4px; /** Tightest spacing: icon-to-label gaps, chip padding. */
   --space-2: 8px; /** Compact spacing: form control internal padding, stack gaps within a field. */

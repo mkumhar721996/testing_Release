@@ -2,7 +2,7 @@ version: 2
 components:
   comp_web_app:
     name: Web App
-    repo_ref: conn-github-d0b0ad3969344e66b41f5ea7bdc29215
+    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
     kind: web_ui
     directory: apps/web
     integrations:
@@ -20,25 +20,29 @@ components:
       label: OIDC sign-in
     zone: client
     serves:
-    - TESTING-RELEASE-EPIC-003
-    - TESTING-RELEASE-EPIC-004
-    - TESTING-RELEASE-EPIC-005
-    - TESTING-RELEASE-EPIC-006
-    - TESTING-RELEASE-EPIC-007
-    - TESTING-RELEASE-EPIC-008
-    - TESTING-RELEASE-EPIC-009
-    - TESTING-RELEASE-EPIC-010
-    - TESTING-RELEASE-EPIC-011
-    - TESTING-RELEASE-EPIC-012
-    - TESTING-RELEASE-STORY-012
-    - TESTING-RELEASE-STORY-013
-    - TESTING-RELEASE-STORY-046
-    - TESTING-RELEASE-STORY-057
-    - TESTING-RELEASE-STORY-066
-    - TESTING-RELEASE-STORY-073
+    - TESTING-BROWN-17-EPIC-003
+    - TESTING-BROWN-17-EPIC-004
+    - TESTING-BROWN-17-EPIC-005
+    - TESTING-BROWN-17-EPIC-006
+    - TESTING-BROWN-17-EPIC-007
+    - TESTING-BROWN-17-EPIC-008
+    - TESTING-BROWN-17-EPIC-009
+    - TESTING-BROWN-17-EPIC-010
+    - TESTING-BROWN-17-EPIC-011
+    - TESTING-BROWN-17-EPIC-012
+    - TESTING-BROWN-17-EPIC-013
+    - TESTING-BROWN-17-EPIC-014
+    - TESTING-BROWN-17-EPIC-015
+    - TESTING-BROWN-17-EPIC-016
+    - TESTING-BROWN-17-EPIC-017
+    - TESTING-BROWN-17-EPIC-018
+    - TESTING-BROWN-17-EPIC-019
+    - TESTING-BROWN-17-EPIC-020
+    - TESTING-BROWN-17-EPIC-021
+    - TESTING-BROWN-17-EPIC-022
     rule: The Web App reaches business data only through the API Service and authenticates
       users only through the Identity Provider.
-    adr: ADR-0034
+    adr: ADR-0042
     stack:
       choices:
         styling: Tailwind CSS
@@ -49,7 +53,7 @@ components:
         testing_tool_unit: vitest
   comp_api_service:
     name: API Service
-    repo_ref: conn-github-d0b0ad3969344e66b41f5ea7bdc29215
+    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
     kind: api_service
     directory: services/api
     integrations:
@@ -80,25 +84,29 @@ components:
       label: token + user admin
     zone: application
     serves:
-    - TESTING-RELEASE-EPIC-003
-    - TESTING-RELEASE-EPIC-004
-    - TESTING-RELEASE-EPIC-005
-    - TESTING-RELEASE-EPIC-006
-    - TESTING-RELEASE-EPIC-007
-    - TESTING-RELEASE-EPIC-008
-    - TESTING-RELEASE-EPIC-009
-    - TESTING-RELEASE-EPIC-010
-    - TESTING-RELEASE-EPIC-011
-    - TESTING-RELEASE-EPIC-012
-    - TESTING-RELEASE-STORY-012
-    - TESTING-RELEASE-STORY-013
-    - TESTING-RELEASE-STORY-046
-    - TESTING-RELEASE-STORY-057
-    - TESTING-RELEASE-STORY-066
-    - TESTING-RELEASE-STORY-073
+    - TESTING-BROWN-17-EPIC-003
+    - TESTING-BROWN-17-EPIC-004
+    - TESTING-BROWN-17-EPIC-005
+    - TESTING-BROWN-17-EPIC-006
+    - TESTING-BROWN-17-EPIC-007
+    - TESTING-BROWN-17-EPIC-008
+    - TESTING-BROWN-17-EPIC-009
+    - TESTING-BROWN-17-EPIC-010
+    - TESTING-BROWN-17-EPIC-011
+    - TESTING-BROWN-17-EPIC-012
+    - TESTING-BROWN-17-EPIC-013
+    - TESTING-BROWN-17-EPIC-014
+    - TESTING-BROWN-17-EPIC-015
+    - TESTING-BROWN-17-EPIC-016
+    - TESTING-BROWN-17-EPIC-017
+    - TESTING-BROWN-17-EPIC-018
+    - TESTING-BROWN-17-EPIC-019
+    - TESTING-BROWN-17-EPIC-020
+    - TESTING-BROWN-17-EPIC-021
+    - TESTING-BROWN-17-EPIC-022
     rule: Business records and audit logs are written only through the API Service,
       which applies role checks on every request.
-    adr: ADR-0035
+    adr: ADR-0043
     stack:
       choices:
         database: PostgreSQL
@@ -109,7 +117,7 @@ components:
       notes: styling not applicable — API only; PostgreSQL via TypeORM (pg driver)
   comp_worker:
     name: Worker
-    repo_ref: conn-github-d0b0ad3969344e66b41f5ea7bdc29215
+    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
     kind: worker
     directory: services/worker
     integrations:
@@ -144,16 +152,19 @@ components:
     - to: external:chat-notification-webhooks
       interaction: sync
       status: planned
-      evidence: 'Keep them: the Worker keeps sending chat webhook notifications alongside
-        Amazon SES email.'
+      evidence: 'Human: ''Notifications: Microsoft Teams and Slack webhooks'''
     zone: application
     serves:
-    - TESTING-RELEASE-EPIC-005
-    - TESTING-RELEASE-EPIC-006
-    - TESTING-RELEASE-STORY-018
+    - TESTING-BROWN-17-EPIC-005
+    - TESTING-BROWN-17-EPIC-011
+    - TESTING-BROWN-17-EPIC-015
+    - TESTING-BROWN-17-EPIC-016
+    - TESTING-BROWN-17-EPIC-019
+    - TESTING-BROWN-17-EPIC-021
+    - TESTING-BROWN-17-EPIC-022
     rule: Background and long-running work runs in the Worker via the Job Queue, never
       inside API request handling.
-    adr: ADR-0036
+    adr: ADR-0044
     stack:
       choices:
         language: JavaScript/TypeScript
@@ -161,18 +172,30 @@ components:
         testing_tool_unit: jest
   comp_relational_database:
     name: Relational Database
-    repo_ref: conn-github-d0b0ad3969344e66b41f5ea7bdc29215
+    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
     kind: infrastructure
     zone: data
     serves:
-    - TESTING-RELEASE-EPIC-003
-    - TESTING-RELEASE-EPIC-004
-    - TESTING-RELEASE-EPIC-005
-    - TESTING-RELEASE-EPIC-006
-    - TESTING-RELEASE-EPIC-007
-    - TESTING-RELEASE-EPIC-008
-    - TESTING-RELEASE-EPIC-010
-    - TESTING-RELEASE-EPIC-011
+    - TESTING-BROWN-17-EPIC-003
+    - TESTING-BROWN-17-EPIC-004
+    - TESTING-BROWN-17-EPIC-005
+    - TESTING-BROWN-17-EPIC-006
+    - TESTING-BROWN-17-EPIC-007
+    - TESTING-BROWN-17-EPIC-008
+    - TESTING-BROWN-17-EPIC-009
+    - TESTING-BROWN-17-EPIC-010
+    - TESTING-BROWN-17-EPIC-011
+    - TESTING-BROWN-17-EPIC-012
+    - TESTING-BROWN-17-EPIC-013
+    - TESTING-BROWN-17-EPIC-014
+    - TESTING-BROWN-17-EPIC-015
+    - TESTING-BROWN-17-EPIC-016
+    - TESTING-BROWN-17-EPIC-017
+    - TESTING-BROWN-17-EPIC-018
+    - TESTING-BROWN-17-EPIC-019
+    - TESTING-BROWN-17-EPIC-020
+    - TESTING-BROWN-17-EPIC-021
+    - TESTING-BROWN-17-EPIC-022
     rule: Relational business data lives only in the Relational Database, inside us-east-1.
     adr: ADR-0004
     stack:
@@ -180,26 +203,33 @@ components:
         managed_service: PostgreSQL on Amazon RDS
   comp_object_storage:
     name: Object Storage
-    repo_ref: conn-github-d0b0ad3969344e66b41f5ea7bdc29215
+    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
     kind: infrastructure
     zone: data
     serves:
-    - TESTING-RELEASE-STORY-017
+    - TESTING-BROWN-17-EPIC-004
+    - TESTING-BROWN-17-EPIC-010
+    - TESTING-BROWN-17-EPIC-012
+    - TESTING-BROWN-17-EPIC-018
     rule: HR documents are stored encrypted in Object Storage and read only through
       the API Service; the database holds metadata only.
-    adr: ADR-0019
+    adr: ADR-0041
     stack:
       choices:
         managed_service: Amazon S3
   comp_job_queue:
     name: Job Queue
-    repo_ref: conn-github-d0b0ad3969344e66b41f5ea7bdc29215
+    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
     kind: infrastructure
     zone: data
     serves:
-    - TESTING-RELEASE-EPIC-005
-    - TESTING-RELEASE-EPIC-006
-    - TESTING-RELEASE-STORY-018
+    - TESTING-BROWN-17-EPIC-005
+    - TESTING-BROWN-17-EPIC-011
+    - TESTING-BROWN-17-EPIC-015
+    - TESTING-BROWN-17-EPIC-016
+    - TESTING-BROWN-17-EPIC-019
+    - TESTING-BROWN-17-EPIC-021
+    - TESTING-BROWN-17-EPIC-022
     rule: The API Service hands background work to the Worker only by enqueuing jobs
       on the Job Queue.
     adr: ADR-0020
@@ -208,7 +238,7 @@ components:
         managed_service: Amazon SQS
   comp_identity_provider:
     name: Identity Provider
-    repo_ref: conn-github-d0b0ad3969344e66b41f5ea7bdc29215
+    repo_ref: conn-github-fb944334704f47a1b5ef870cd8e2f142
     kind: managed_service
     identity:
       provider: cognito
@@ -220,10 +250,10 @@ components:
       user_store: provider
     zone: external
     serves:
-    - TESTING-RELEASE-EPIC-003
-    - TESTING-RELEASE-EPIC-009
-    - TESTING-RELEASE-STORY-019
-    - TESTING-RELEASE-STORY-028
+    - TESTING-BROWN-17-EPIC-003
+    - TESTING-BROWN-17-EPIC-007
+    - TESTING-BROWN-17-EPIC-009
+    - TESTING-BROWN-17-EPIC-017
     rule: Authentication uses standard OIDC/SAML only, so the provider can be replaced
       without application code changes.
     adr: ADR-0021

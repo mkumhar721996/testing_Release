@@ -374,6 +374,31 @@ body {
   color: var(--color-danger);
 }
 
+.badge-info {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}
+.badge-accent,
+.chip.chip-accent {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+}
+.badge-teal,
+.chip.chip-teal {
+  background: var(--color-teal-subtle);
+  color: var(--color-teal);
+}
+.badge-pink,
+.chip.chip-pink {
+  background: var(--color-pink-subtle);
+  color: var(--color-pink);
+}
+.badge-indigo,
+.chip.chip-indigo {
+  background: var(--color-indigo-subtle);
+  color: var(--color-indigo);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;

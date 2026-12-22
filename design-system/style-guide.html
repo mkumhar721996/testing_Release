@@ -143,6 +143,12 @@
         <div class="swatch"><div class="swatch-fill" style="background: var(--color-accent-subtle);"></div><div class="swatch-label">color-accent-subtle<code>#ede9fe</code></div></div>
         <div class="swatch"><div class="swatch-fill" style="background: var(--color-info);"></div><div class="swatch-label">color-info<code>#0e7490</code></div></div>
         <div class="swatch"><div class="swatch-fill" style="background: var(--color-info-subtle);"></div><div class="swatch-label">color-info-subtle<code>#cffafe</code></div></div>
+        <div class="swatch"><div class="swatch-fill" style="background: var(--color-teal);"></div><div class="swatch-label">color-teal<code>#0f766e</code></div></div>
+        <div class="swatch"><div class="swatch-fill" style="background: var(--color-teal-subtle);"></div><div class="swatch-label">color-teal-subtle<code>#ccfbf1</code></div></div>
+        <div class="swatch"><div class="swatch-fill" style="background: var(--color-pink);"></div><div class="swatch-label">color-pink<code>#be185d</code></div></div>
+        <div class="swatch"><div class="swatch-fill" style="background: var(--color-pink-subtle);"></div><div class="swatch-label">color-pink-subtle<code>#fce7f3</code></div></div>
+        <div class="swatch"><div class="swatch-fill" style="background: var(--color-indigo);"></div><div class="swatch-label">color-indigo<code>#4338ca</code></div></div>
+        <div class="swatch"><div class="swatch-fill" style="background: var(--color-indigo-subtle);"></div><div class="swatch-label">color-indigo-subtle<code>#e0e7ff</code></div></div>
         <div class="swatch"><div class="swatch-fill" style="background: var(--color-overlay);"></div><div class="swatch-label">color-overlay<code>#0f172a @ 50%</code></div></div>
       </div>
 
@@ -316,12 +322,22 @@
           <span class="badge badge-warning">Pending</span>
           <span class="badge badge-danger">Rejected</span>
           <span class="badge">Neutral</span>
+          <span class="badge badge-info">In progress</span>
+        </div>
+        <div class="cluster" style="margin-top: var(--space-2);">
+          <span class="badge badge-accent">Featured</span>
+          <span class="badge badge-teal">Teal</span>
+          <span class="badge badge-pink">Pink</span>
+          <span class="badge badge-indigo">Indigo</span>
         </div>
         <hr class="divider" />
         <div class="cluster">
           <span class="avatar">JR</span>
           <span class="chip">finance</span>
-          <span class="chip">quarterly</span>
+          <span class="chip chip-accent">quarterly</span>
+          <span class="chip chip-teal">legal</span>
+          <span class="chip chip-pink">hr</span>
+          <span class="chip chip-indigo">audit</span>
         </div>
       </div>
     </section>
@@ -420,6 +436,7 @@
         <li>.btn-primary is reserved for the one primary action per screen (save, submit, approve); every other action is .btn-secondary or .btn-ghost so the primary action stays visually unambiguous.</li>
         <li>Use .modal for a focused action that blocks the current screen (confirm, quick-create); use .drawer for viewing or editing a record's detail without losing the list behind it — operators frequently need to keep their place in a filtered list.</li>
         <li>Use .badge for record/task status (neutral/success/warning/danger map to draft/approved/pending/rejected) since status must be scannable at a glance down a column.</li>
+        <li>Use .badge-info for in-progress items; use the categorical .badge-/.chip- variants (accent, teal, pink, indigo) only for tags and categories, never for status, so status colors keep one meaning across the console.</li>
         <li>Use .toast only for confirmation of an action already completed (saved, exported); use .alert for anything the user must read before proceeding, since toasts auto-dismiss.</li>
       </ul>
 

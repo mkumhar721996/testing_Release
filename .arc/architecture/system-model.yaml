@@ -1,0 +1,408 @@
+schema: 1
+revision: 1
+based_on:
+  revision: null
+  ref: ''
+provenance:
+  source: architecture-bootstrap
+  work_item_id: TESTING-BROWN-17-CHORE-006
+  run_id: run_9982457e22cf
+  ref: run:run_9982457e22cf
+nodes:
+- id: component:api-service
+  name: API Service
+  kind: api_service
+  layer: apis
+  zone: application
+  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  directory: services/api
+  owner: ''
+  tech:
+    database: PostgreSQL
+    framework: NestJS
+    language: JavaScript/TypeScript
+    package_manager: pnpm
+    testing_tool_unit: jest
+  responsibility: 'NestJS backend: server-side role enforcement, employee records, leave, expenses and
+    approvals, defect tracking, organization and consultant data, in-app alerts, onboarding, recruitment
+    and review records, document and attachment metadata, user and role administration, audit logging,
+    dashboards, reports and exports, plus chat and shopping modules; PostgreSQL via TypeORM'
+  serves:
+  - TESTING-BROWN-17-EPIC-003
+  - TESTING-BROWN-17-EPIC-004
+  - TESTING-BROWN-17-EPIC-005
+  - TESTING-BROWN-17-EPIC-006
+  - TESTING-BROWN-17-EPIC-007
+  - TESTING-BROWN-17-EPIC-008
+  - TESTING-BROWN-17-EPIC-009
+  - TESTING-BROWN-17-EPIC-010
+  - TESTING-BROWN-17-EPIC-011
+  - TESTING-BROWN-17-EPIC-012
+  - TESTING-BROWN-17-EPIC-013
+  - TESTING-BROWN-17-EPIC-014
+  - TESTING-BROWN-17-EPIC-015
+  - TESTING-BROWN-17-EPIC-016
+  - TESTING-BROWN-17-EPIC-017
+  - TESTING-BROWN-17-EPIC-018
+  - TESTING-BROWN-17-EPIC-019
+  - TESTING-BROWN-17-EPIC-020
+  - TESTING-BROWN-17-EPIC-021
+  - TESTING-BROWN-17-EPIC-022
+  rule: Business records and audit logs are written only through the API Service, which applies role checks
+    on every request.
+  adrs:
+  - ADR-0043
+  status: existing
+  external: false
+- id: component:identity-provider
+  name: Identity Provider
+  kind: managed_service
+  layer: services
+  zone: external
+  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: AWS Cognito (OIDC/SAML)
+  responsibility: Authentication via OIDC/SAML; AWS Cognito initially, swappable for Entra ID, Okta, Keycloak
+    or any OIDC/SAML provider
+  serves:
+  - TESTING-BROWN-17-EPIC-003
+  - TESTING-BROWN-17-EPIC-007
+  - TESTING-BROWN-17-EPIC-009
+  - TESTING-BROWN-17-EPIC-017
+  rule: Authentication uses standard OIDC/SAML only, so the provider can be replaced without application
+    code changes.
+  adrs:
+  - ADR-0021
+  status: existing
+  external: false
+- id: component:job-queue
+  name: Job Queue
+  kind: infrastructure
+  layer: services
+  zone: data
+  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: Amazon SQS
+  responsibility: Queues async work between API Service and Worker; runs on Amazon SQS
+  serves:
+  - TESTING-BROWN-17-EPIC-005
+  - TESTING-BROWN-17-EPIC-011
+  - TESTING-BROWN-17-EPIC-015
+  - TESTING-BROWN-17-EPIC-016
+  - TESTING-BROWN-17-EPIC-019
+  - TESTING-BROWN-17-EPIC-021
+  - TESTING-BROWN-17-EPIC-022
+  rule: The API Service hands background work to the Worker only by enqueuing jobs on the Job Queue.
+  adrs:
+  - ADR-0020
+  status: existing
+  external: false
+- id: component:object-storage
+  name: Object Storage
+  kind: infrastructure
+  layer: services
+  zone: data
+  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: Amazon S3
+  responsibility: Stores HR documents, defect attachments and expense receipts; runs on Amazon S3
+  serves:
+  - TESTING-BROWN-17-EPIC-004
+  - TESTING-BROWN-17-EPIC-010
+  - TESTING-BROWN-17-EPIC-012
+  - TESTING-BROWN-17-EPIC-018
+  rule: HR documents are stored encrypted in Object Storage and read only through the API Service; the
+    database holds metadata only.
+  adrs:
+  - ADR-0041
+  status: existing
+  external: false
+- id: component:relational-database
+  name: Relational Database
+  kind: infrastructure
+  layer: services
+  zone: data
+  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: PostgreSQL on Amazon RDS
+  responsibility: Primary store for business records, users, roles, master data, workflow state, audit
+    logs; runs on PostgreSQL (Amazon RDS)
+  serves:
+  - TESTING-BROWN-17-EPIC-003
+  - TESTING-BROWN-17-EPIC-004
+  - TESTING-BROWN-17-EPIC-005
+  - TESTING-BROWN-17-EPIC-006
+  - TESTING-BROWN-17-EPIC-007
+  - TESTING-BROWN-17-EPIC-008
+  - TESTING-BROWN-17-EPIC-009
+  - TESTING-BROWN-17-EPIC-010
+  - TESTING-BROWN-17-EPIC-011
+  - TESTING-BROWN-17-EPIC-012
+  - TESTING-BROWN-17-EPIC-013
+  - TESTING-BROWN-17-EPIC-014
+  - TESTING-BROWN-17-EPIC-015
+  - TESTING-BROWN-17-EPIC-016
+  - TESTING-BROWN-17-EPIC-017
+  - TESTING-BROWN-17-EPIC-018
+  - TESTING-BROWN-17-EPIC-019
+  - TESTING-BROWN-17-EPIC-020
+  - TESTING-BROWN-17-EPIC-021
+  - TESTING-BROWN-17-EPIC-022
+  rule: Relational business data lives only in the Relational Database, inside us-east-1.
+  adrs:
+  - ADR-0004
+  status: existing
+  external: false
+- id: component:web-app
+  name: Web App
+  kind: web_ui
+  layer: clients
+  zone: client
+  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  directory: apps/web
+  owner: ''
+  tech:
+    framework: React
+    language: JavaScript/TypeScript
+    package_manager: pnpm
+    styling: Tailwind CSS
+    testing_tool_e2e: Playwright
+    testing_tool_unit: vitest
+  responsibility: 'Browser-based React UI: sign-in, employee records and org structure, leave, expenses,
+    defect tracking, organization detail panel, dashboards and reports, with role-based views, plus the
+    chat and shopping screens as modules'
+  serves:
+  - TESTING-BROWN-17-EPIC-003
+  - TESTING-BROWN-17-EPIC-004
+  - TESTING-BROWN-17-EPIC-005
+  - TESTING-BROWN-17-EPIC-006
+  - TESTING-BROWN-17-EPIC-007
+  - TESTING-BROWN-17-EPIC-008
+  - TESTING-BROWN-17-EPIC-009
+  - TESTING-BROWN-17-EPIC-010
+  - TESTING-BROWN-17-EPIC-011
+  - TESTING-BROWN-17-EPIC-012
+  - TESTING-BROWN-17-EPIC-013
+  - TESTING-BROWN-17-EPIC-014
+  - TESTING-BROWN-17-EPIC-015
+  - TESTING-BROWN-17-EPIC-016
+  - TESTING-BROWN-17-EPIC-017
+  - TESTING-BROWN-17-EPIC-018
+  - TESTING-BROWN-17-EPIC-019
+  - TESTING-BROWN-17-EPIC-020
+  - TESTING-BROWN-17-EPIC-021
+  - TESTING-BROWN-17-EPIC-022
+  rule: The Web App reaches business data only through the API Service and authenticates users only through
+    the Identity Provider.
+  adrs:
+  - ADR-0042
+  status: existing
+  external: false
+- id: component:worker
+  name: Worker
+  kind: worker
+  layer: workers
+  zone: application
+  repo: conn-github-fb944334704f47a1b5ef870cd8e2f142
+  directory: services/worker
+  owner: ''
+  tech:
+    language: JavaScript/TypeScript
+    package_manager: pnpm
+    testing_tool_unit: jest
+  responsibility: 'Background jobs from the Job Queue: alert fan-out, email notifications and reminders
+    for leave and onboarding tasks, bulk import of about 600 staff from a spreadsheet with account creation,
+    report generation, and reimbursement and spend exports'
+  serves:
+  - TESTING-BROWN-17-EPIC-005
+  - TESTING-BROWN-17-EPIC-011
+  - TESTING-BROWN-17-EPIC-015
+  - TESTING-BROWN-17-EPIC-016
+  - TESTING-BROWN-17-EPIC-019
+  - TESTING-BROWN-17-EPIC-021
+  - TESTING-BROWN-17-EPIC-022
+  rule: Background and long-running work runs in the Worker via the Job Queue, never inside API request
+    handling.
+  adrs:
+  - ADR-0044
+  status: existing
+  external: false
+- id: external:amazon-ses
+  name: Amazon Ses
+  kind: external_system
+  layer: other
+  zone: external
+  repo: ''
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: ''
+  serves: []
+  rule: ''
+  adrs: []
+  status: existing
+  external: true
+- id: external:chat-notification-webhooks
+  name: Chat Notification Webhooks
+  kind: external_system
+  layer: other
+  zone: external
+  repo: ''
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: ''
+  serves: []
+  rule: ''
+  adrs: []
+  status: existing
+  external: true
+edges:
+- id: component:api-service>component:identity-provider
+  from: component:api-service
+  to: component:identity-provider
+  kind: sync
+  protocol: http
+  direction: forward
+  label: token + user admin
+  status: planned
+  adrs:
+  - ADR-0021
+  - ADR-0043
+- id: component:api-service>component:job-queue
+  from: component:api-service
+  to: component:job-queue
+  kind: async
+  protocol: sqs
+  direction: forward
+  label: job payload
+  status: planned
+  adrs:
+  - ADR-0020
+  - ADR-0043
+- id: component:api-service>component:object-storage
+  from: component:api-service
+  to: component:object-storage
+  kind: sync
+  protocol: s3
+  direction: forward
+  label: documents
+  status: planned
+  adrs:
+  - ADR-0041
+  - ADR-0043
+- id: component:api-service>component:relational-database
+  from: component:api-service
+  to: component:relational-database
+  kind: sync
+  protocol: postgresql
+  direction: forward
+  label: SQL
+  status: planned
+  adrs:
+  - ADR-0004
+  - ADR-0043
+- id: component:web-app>component:api-service
+  from: component:web-app
+  to: component:api-service
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0042
+  - ADR-0043
+- id: component:web-app>component:identity-provider
+  from: component:web-app
+  to: component:identity-provider
+  kind: sync
+  protocol: http
+  direction: forward
+  label: OIDC sign-in
+  status: planned
+  adrs:
+  - ADR-0021
+  - ADR-0042
+- id: component:worker>component:identity-provider
+  from: component:worker
+  to: component:identity-provider
+  kind: sync
+  protocol: http
+  direction: forward
+  label: user creation
+  status: planned
+  adrs:
+  - ADR-0021
+  - ADR-0044
+- id: component:worker>component:job-queue
+  from: component:worker
+  to: component:job-queue
+  kind: async
+  protocol: sqs
+  direction: forward
+  label: job payload
+  status: planned
+  adrs:
+  - ADR-0020
+  - ADR-0044
+- id: component:worker>component:object-storage
+  from: component:worker
+  to: component:object-storage
+  kind: sync
+  protocol: s3
+  direction: forward
+  label: files
+  status: planned
+  adrs:
+  - ADR-0041
+  - ADR-0044
+- id: component:worker>component:relational-database
+  from: component:worker
+  to: component:relational-database
+  kind: sync
+  protocol: postgresql
+  direction: forward
+  label: SQL
+  status: planned
+  adrs:
+  - ADR-0004
+  - ADR-0044
+- id: component:worker>external:amazon-ses
+  from: component:worker
+  to: external:amazon-ses
+  kind: sync
+  protocol: ''
+  direction: forward
+  label: ''
+  status: existing
+  adrs:
+  - ADR-0044
+- id: component:worker>external:chat-notification-webhooks
+  from: component:worker
+  to: external:chat-notification-webhooks
+  kind: sync
+  protocol: ''
+  direction: forward
+  label: ''
+  status: existing
+  adrs:
+  - ADR-0044
+boundaries: []
+history:
+- revision: 1
+  based_on:
+    revision: null
+    ref: ''
+  source: architecture-bootstrap
+  work_item_id: TESTING-BROWN-17-CHORE-006
+  run_id: run_9982457e22cf
+  ref: run:run_9982457e22cf

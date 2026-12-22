@@ -2,8 +2,8 @@
 id: ADR-0034
 category: component
 title: Web App
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0042
 component_id: comp_web_app
 responsibility: 'Browser-based React UI: app shell, sign-in, People directory and
   profiles, Leave, role-based views, and the chat and shopping screens as modules'

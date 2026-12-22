@@ -10,6 +10,7 @@ rule: Chat notifications (Microsoft Teams, Slack) go out only from the Worker as
 evidence:
 - type: note
   ref: 'Human: ''Notifications: Microsoft Teams and Slack webhooks'''
+draft_key: integration_surface|chat notification webhooks|worker
 ---
 
 ## Context

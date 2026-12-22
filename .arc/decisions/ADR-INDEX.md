@@ -27,9 +27,9 @@ One line per decision — the rule, not the reasoning. Read the full ADR (`.arc/
 | ADR-0040 | cross_cutting | accepted | Leave requests are created in the app by employees through the API Service; leave notification emails are sent by the Worker from the Job Queue. |
 | ADR-0041 | component | accepted | HR documents are stored encrypted in Object Storage and read only through the API Service; the database holds metadata only. |
 | ADR-0042 | component | accepted | The Web App reaches business data only through the API Service and authenticates users only through the Identity Provider. |
-| ADR-0043 | component | accepted | Business records and audit logs are written only through the API Service, which applies role checks on every request. |
-| ADR-0044 | component | accepted | Background and long-running work runs in the Worker via the Job Queue, never inside API request handling. |
 | ADR-0045 | deployment_target | accepted | All application components run as containers on Amazon EKS in us-east-1, with production and staging in separate AWS accounts; changing region topology needs a new architecture decision. |
+| ADR-0046 | component | accepted | Business records and audit logs are written only through the API Service, which applies role checks on every request. |
+| ADR-0047 | component | accepted | Background and long-running work runs in the Worker via the Job Queue, never inside API request handling. |
 
 ## Superseded and retired — not binding
 
@@ -56,3 +56,5 @@ One line per decision — the rule, not the reasoning. Read the full ADR (`.arc/
 | ADR-0034 | component | superseded by ADR-0042 | Web App |
 | ADR-0035 | component | superseded by ADR-0043 | API Service |
 | ADR-0036 | component | superseded by ADR-0044 | Worker |
+| ADR-0043 | component | superseded by ADR-0046 | API Service |
+| ADR-0044 | component | superseded by ADR-0047 | Worker |

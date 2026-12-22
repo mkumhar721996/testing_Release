@@ -25,6 +25,7 @@ alternatives:
 consequences:
 - EPIC-011 must be reconciled with EPIC-005; no separate leave-data import path is
   needed.
+draft_key: cross_cutting_concerns|leave request intake
 ---
 
 ## Decision

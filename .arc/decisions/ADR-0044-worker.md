@@ -2,8 +2,8 @@
 id: ADR-0044
 category: component
 title: Worker
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0047
 component_id: comp_worker
 responsibility: 'Background jobs from the Job Queue: alert fan-out, email notifications
   and reminders for leave and onboarding tasks, bulk import of about 600 staff from

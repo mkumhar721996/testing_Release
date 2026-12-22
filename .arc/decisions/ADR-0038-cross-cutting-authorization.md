@@ -29,6 +29,7 @@ alternatives:
 consequences:
 - Manager access depends on reporting lines from Employee Records.
 - EPIC-009 and STORY-031 wording that managers see all employees must be reconciled.
+draft_key: cross_cutting_concerns|authorization
 ---
 
 ## Decision

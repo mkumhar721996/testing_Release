@@ -6,7 +6,10 @@ status: accepted
 superseded_by: null
 component_id: null
 rule: All components send structured logs and metrics to CloudWatch.
-evidence: 'Human: ''Monitoring & logging: Amazon CloudWatch'''
+evidence:
+- type: note
+  ref: 'Human: ''Monitoring & logging: Amazon CloudWatch'''
+draft_key: integration_surface|amazon cloudwatch|
 ---
 
 ## Context

@@ -22,6 +22,7 @@ rule: Relational business data lives only in the Relational Database, inside us-
 evidence:
 - type: note
   ref: 'Human: ''postgres''; deployment target is AWS'
+draft_key: components|relational database
 ---
 
 ## Context

@@ -19,6 +19,7 @@ rule: Authentication uses standard OIDC/SAML only, so the provider can be replac
 evidence:
 - type: note
   ref: 'Human: ''AWS Cognito ... Future support for Microsoft Entra ID, Okta, Keycloak'''
+draft_key: components|identity provider
 ---
 
 ## Context

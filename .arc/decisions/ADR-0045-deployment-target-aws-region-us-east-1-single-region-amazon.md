@@ -17,6 +17,7 @@ evidence:
 basis: stated
 supersedes:
 - ADR-0026
+draft_key: deployment_target|
 ---
 
 ## Context

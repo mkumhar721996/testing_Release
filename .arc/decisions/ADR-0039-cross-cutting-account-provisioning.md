@@ -31,6 +31,7 @@ consequences:
   tight scoping.
 - STORY-028's wording that account creation and role assignment happen in Cognito,
   not in the app, is superseded.
+draft_key: cross_cutting_concerns|account provisioning
 ---
 
 ## Decision

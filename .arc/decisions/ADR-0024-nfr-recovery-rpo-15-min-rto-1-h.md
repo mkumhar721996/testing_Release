@@ -11,7 +11,10 @@ component_id: null
 needs_dedicated_tracking: true
 rule: Back up the Relational Database and Object Storage so data loss is at most 15
   minutes and service is restored within 1 hour.
-evidence: 'Human: ''99.9% uptime, Multi-AZ, RPO 15m / RTO 1h, thousands of users'''
+evidence:
+- type: note
+  ref: 'Human: ''99.9% uptime, Multi-AZ, RPO 15m / RTO 1h, thousands of users'''
+draft_key: nfrs|recovery|
 ---
 
 ## Context

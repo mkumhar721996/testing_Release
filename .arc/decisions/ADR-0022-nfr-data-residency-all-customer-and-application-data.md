@@ -13,8 +13,11 @@ component_id: null
 needs_dedicated_tracking: true
 rule: Customer and application data is stored and processed only in us-east-1, with
   no cross-region replication.
-evidence: 'Human: ''us-east-1''; earlier: ''All customer and application data must
-  remain within the selected AWS region.'''
+evidence:
+- type: note
+  ref: 'Human: ''us-east-1''; earlier: ''All customer and application data must remain
+    within the selected AWS region.'''
+draft_key: nfrs|data residency|
 ---
 
 ## Context

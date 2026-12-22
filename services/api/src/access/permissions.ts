@@ -9,7 +9,12 @@ export type Action =
   | 'employees:search'
   | 'employees:create'
   | 'reports:read'
-  | 'expenses:write';
+  | 'expenses:write'
+  | 'defects:report'
+  | 'defects:read'
+  | 'defects:assign'
+  | 'defects:change-status'
+  | 'defects:close';
 
 export interface Actor {
   id: string;
@@ -32,6 +37,11 @@ const canAccessRecord = (actor: Actor, target?: RecordTarget): boolean => {
   );
 };
 
+/** Only managers and HR admins may be given a defect to work on. */
+export function canBeAssignee(role: Role): boolean {
+  return role === 'manager' || role === 'hr_admin';
+}
+
 export function can(
   actor: Actor,
   action: Action,
@@ -51,6 +61,14 @@ export function can(
       return actor.role === 'manager' && actor.employeeId !== null;
     case 'expenses:write':
       return actor.employeeId !== null && actor.role !== 'read_only_executive';
+    case 'defects:read':
+      return true;
+    case 'defects:report':
+      return actor.role !== 'read_only_executive';
+    case 'defects:assign':
+    case 'defects:change-status':
+    case 'defects:close':
+      return actor.role === 'manager' || actor.role === 'hr_admin';
     case 'employees:search':
     case 'employees:create':
     case 'admin:view':

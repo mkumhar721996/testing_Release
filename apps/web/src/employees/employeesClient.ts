@@ -10,6 +10,9 @@ export type Employee = {
   payCurrency: string | null;
   contactEmail: string | null;
   phone: string | null;
+  address?: string | null;
+  /** Set only on the own-record responses, resolved server-side. */
+  managerName?: string | null;
 };
 
 export type ManagerOption = { id: string; displayName: string; isExecutive: boolean };
@@ -36,6 +39,9 @@ export type EmployeeInput = {
   phone: string;
 };
 
+/** The contact details an employee may edit on their own record. */
+export type ContactInput = { contactEmail: string; phone: string; address: string };
+
 export type SaveResult =
   | { ok: true; employee: Employee }
   | { ok: false; code: string; message: string };
@@ -55,6 +61,12 @@ export async function getEmployee(id: string): Promise<Employee> {
     credentials: "include",
   });
   if (!res.ok) throw new Error("Could not load the employee record.");
+  return res.json();
+}
+
+export async function getMyEmployee(): Promise<Employee> {
+  const res = await fetch(`${base()}/employees/me`, { credentials: "include" });
+  if (!res.ok) throw new Error("Could not load your employee record.");
   return res.json();
 }
 
@@ -90,3 +102,6 @@ export const createEmployee = (input: EmployeeInput) => save("/employees", "POST
 
 export const updateEmployee = (id: string, patch: Partial<EmployeeInput>) =>
   save(`/employees/${encodeURIComponent(id)}`, "PATCH", patch);
+
+export const updateMyContact = (patch: ContactInput) =>
+  save("/employees/me/contact", "PATCH", patch);

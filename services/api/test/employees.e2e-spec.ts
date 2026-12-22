@@ -321,5 +321,122 @@ describe('Employee records (e2e)', () => {
       .get('/employees/me')
       .expect(200);
     expect(own.body.contactEmail).toBeNull();
+    expect(own.body.address).toBeNull();
+  });
+
+  describe('employee self-service', () => {
+    const setupOwn = async () => {
+      const boss = await makePerson('manager', null, 'Tom Okafor');
+      const me = await makePerson('employee', boss.employee.id);
+      const other = await makePerson('employee', boss.employee.id);
+      const email = `me.${unique()}@acme.example`;
+      await ds.getRepository(Employee).update(me.employee.id, {
+        jobTitle: 'Analyst',
+        payAnnualMinor: 5200000,
+        payCurrency: 'GBP',
+        contactEmail: email,
+        phone: '+44 20 7946 0188',
+        address: '14 Alder Court',
+        hrNotes: 'Performance plan',
+      });
+      return { boss, me, other, email, agent: await signedIn(me.user.email) };
+    };
+
+    it('shows the own record with pay, manager name, no hrNotes (AC1, AC7, AC8)', async () => {
+      const { agent, me, boss } = await setupOwn();
+      const res = await agent.get('/employees/me').expect(200);
+      expect(res.body).toMatchObject({
+        id: me.employee.id,
+        managerName: 'Tom Okafor',
+        managerId: boss.employee.id,
+        payAnnualMinor: 5200000,
+        payCurrency: 'GBP',
+        address: '14 Alder Court',
+      });
+      expect(res.body).not.toHaveProperty('hrNotes');
+      expect(JSON.stringify(res.body)).not.toContain('Performance plan');
+    });
+
+    it('saves a new phone and shows it (AC3)', async () => {
+      const { agent } = await setupOwn();
+      const res = await agent
+        .patch('/employees/me/contact')
+        .send({ phone: '+44 7700 900188' })
+        .expect(200);
+      expect(res.body.phone).toBe('+44 7700 900188');
+      expect(JSON.stringify(res.body)).not.toContain('Performance plan');
+      const again = await agent.get('/employees/me').expect(200);
+      expect(again.body.phone).toBe('+44 7700 900188');
+    });
+
+    it('refuses job, manager and pay edits (AC5)', async () => {
+      const { agent, boss } = await setupOwn();
+      for (const body of [
+        { jobTitle: 'CEO' },
+        { payAnnual: 1 },
+        { managerId: boss.employee.id },
+      ]) {
+        const res = await agent
+          .patch('/employees/me/contact')
+          .send(body)
+          .expect(400);
+        expect(res.body.code).toBe('field_not_editable');
+      }
+      const again = await agent.get('/employees/me').expect(200);
+      expect(again.body.jobTitle).toBe('Analyst');
+      expect(again.body.payAnnualMinor).toBe(5200000);
+    });
+
+    it('refuses another employee’s record and edit (AC6)', async () => {
+      const { agent, other } = await setupOwn();
+      const res = await agent.get(`/employees/${other.employee.id}`).expect(403);
+      expect(res.body).not.toHaveProperty('displayName');
+      await agent
+        .patch(`/employees/${other.employee.id}`)
+        .send({ phone: '1' })
+        .expect(403);
+    });
+
+    it('refuses a malformed email and keeps the old one (AC9, AC11)', async () => {
+      const { agent, email } = await setupOwn();
+      const res = await agent
+        .patch('/employees/me/contact')
+        .send({ contactEmail: 'priya@example' })
+        .expect(400);
+      expect(res.body.code).toBe('contact_email_invalid');
+      const again = await agent.get('/employees/me').expect(200);
+      expect(again.body.contactEmail).toBe(email);
+    });
+
+    it('refuses a cleared contact field (AC12)', async () => {
+      const { agent } = await setupOwn();
+      const phone = await agent
+        .patch('/employees/me/contact')
+        .send({ phone: '' })
+        .expect(400);
+      expect(phone.body.code).toBe('phone_invalid');
+      const address = await agent
+        .patch('/employees/me/contact')
+        .send({ address: '  ' })
+        .expect(400);
+      expect(address.body.code).toBe('address_invalid');
+      const again = await agent.get('/employees/me').expect(200);
+      expect(again.body.phone).toBe('+44 20 7946 0188');
+      expect(again.body.address).toBe('14 Alder Court');
+    });
+
+    it('shows hrNotes to HR and hides them from a manager (AC8)', async () => {
+      const { me, boss } = await setupOwn();
+      const hr = await makePerson('hr_admin');
+      const hrAgent = await signedIn(hr.user.email);
+      const hrView = await hrAgent.get(`/employees/${me.employee.id}`).expect(200);
+      expect(hrView.body.hrNotes).toBe('Performance plan');
+      const mgr = await (
+        await signedIn(boss.user.email)
+      )
+        .get(`/employees/${me.employee.id}`)
+        .expect(200);
+      expect(JSON.stringify(mgr.body)).not.toContain('Performance plan');
+    });
   });
 });

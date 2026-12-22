@@ -73,6 +73,33 @@ paths:
                     contactEmail: { type: string, nullable: true }
                     phone: { type: string, nullable: true }
         '403': { description: Not a manager }
+  /employees/me:
+    get:
+      summary: The signed-in employee's own record (no hrNotes)
+      responses:
+        '200':
+          description: The record, with managerName
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Employee' }
+        '403': { description: Signed-in user has no employee record }
+  /employees/me/contact:
+    patch:
+      summary: Change the signed-in employee's own contact details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContactInput' }
+      responses:
+        '200':
+          description: The updated own record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Employee' }
+        '400': { description: 'Invalid or empty contact field, or a field that is not editable; body {code}' }
+        '403': { description: Signed-in user has no employee record }
+        '409': { description: 'Contact email already used' }
   /employees/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -126,3 +153,13 @@ components:
         payCurrency: { type: string, nullable: true }
         contactEmail: { type: string, nullable: true }
         phone: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        hrNotes: { type: string, nullable: true, description: Present only for an HR admin }
+        managerName: { type: string, nullable: true, description: Only on /employees/me responses }
+    ContactInput:
+      type: object
+      description: Any non-empty subset of the contact fields; any other key is refused.
+      properties:
+        contactEmail: { type: string, format: email }
+        phone: { type: string }
+        address: { type: string }

@@ -9,6 +9,8 @@ export interface EmployeeInput {
   payAnnual: number;
   contactEmail: string;
   phone: string;
+  /** Optional on create; the employee may set it themselves. */
+  address?: string;
 }
 
 /** The validated, storage-ready form of (part of) an EmployeeInput. */
@@ -20,6 +22,7 @@ export interface EmployeeFields {
   payAnnualMinor: number;
   contactEmail: string;
   phone: string;
+  address?: string;
 }
 
 export type ManagerOption = {
@@ -50,7 +53,7 @@ const text = (value: unknown, code: string): string => {
 };
 
 const FIELD_RULES: {
-  [K in keyof EmployeeInput]: (
+  [K in keyof EmployeeInput]-?: (
     value: unknown,
     departments: string[],
   ) => EmployeeFields[keyof EmployeeFields];
@@ -82,6 +85,7 @@ const FIELD_RULES: {
     return email;
   },
   phone: (v) => text(v, 'phone_invalid'),
+  address: (v) => text(v, 'address_invalid'),
 };
 
 const STORAGE_KEY: Record<keyof EmployeeInput, keyof EmployeeFields> = {
@@ -92,6 +96,7 @@ const STORAGE_KEY: Record<keyof EmployeeInput, keyof EmployeeFields> = {
   payAnnual: 'payAnnualMinor',
   contactEmail: 'contactEmail',
   phone: 'phone',
+  address: 'address',
 };
 
 const INPUT_KEYS = Object.keys(FIELD_RULES) as (keyof EmployeeInput)[];
@@ -108,11 +113,33 @@ export function parseEmployeeInput(
   const raw = (body ?? {}) as Record<string, unknown>;
   const fields: Record<string, unknown> = {};
   for (const key of INPUT_KEYS) {
-    if (mode === 'update' && !(key in raw)) continue;
+    if (!(key in raw) && (mode === 'update' || key === 'address')) continue;
     fields[STORAGE_KEY[key]] = FIELD_RULES[key](raw[key], departments);
   }
   if (mode === 'update' && Object.keys(fields).length === 0) {
     throw reject('no_changes');
   }
   return fields as Partial<EmployeeFields>;
+}
+
+const CONTACT_KEYS = ['contactEmail', 'phone', 'address'] as const;
+
+/**
+ * Validates a self-service contact update: only the contact fields may be
+ * present, and each one present must be valid (a cleared field is refused).
+ */
+export function parseContactInput(
+  body: unknown,
+): Pick<Partial<EmployeeFields>, 'contactEmail' | 'phone' | 'address'> {
+  const raw = (body ?? {}) as Record<string, unknown>;
+  const keys = Object.keys(raw);
+  if (keys.some((k) => !(CONTACT_KEYS as readonly string[]).includes(k))) {
+    throw reject('field_not_editable');
+  }
+  if (keys.length === 0) throw reject('no_changes');
+  const fields: Record<string, unknown> = {};
+  for (const key of CONTACT_KEYS) {
+    if (key in raw) fields[key] = FIELD_RULES[key](raw[key], []);
+  }
+  return fields;
 }

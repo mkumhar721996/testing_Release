@@ -151,6 +151,62 @@ describe('EmployeesService', () => {
     expect(selected).not.toMatch(/pay/i);
   });
 
+  describe('self-service contact', () => {
+    it('updates only the contact fields and audits it (AC3)', async () => {
+      const { service, manager } = setup();
+      await service.updateOwnContact('e1', { phone: '+44 7700 900188' }, 'u1');
+      expect(manager.update).toHaveBeenCalledWith(
+        Employee,
+        { id: 'e1' },
+        { phone: '+44 7700 900188' },
+      );
+      expect(manager.save).toHaveBeenCalledWith(
+        AuditEntry,
+        expect.objectContaining({ actorUserId: 'u1', action: 'update' }),
+      );
+    });
+
+    it('refuses a non-contact field and writes nothing (AC5)', async () => {
+      const { service, manager } = setup();
+      await expect(
+        service.updateOwnContact('e1', { jobTitle: 'CEO' }, 'u1'),
+      ).rejects.toMatchObject({ response: { code: 'field_not_editable' } });
+      expect(manager.update).not.toHaveBeenCalled();
+    });
+
+    it('returns null when the employee row is missing', async () => {
+      const { service } = setup({ existsBy: jest.fn().mockResolvedValue(false) });
+      await expect(
+        service.updateOwnContact('e1', { phone: '1' }, 'u1'),
+      ).resolves.toBeNull();
+    });
+
+    it('maps a duplicate contact email to a conflict', async () => {
+      const { service, manager } = setup();
+      manager.update.mockRejectedValue({ code: '23505' });
+      await expect(
+        service.updateOwnContact('e1', { contactEmail: 'a@b.co' }, 'u1'),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+  });
+
+  describe('toView', () => {
+    const full = { ...row, hrNotes: 'Performance plan' } as unknown as Employee;
+    const actor = (role: string) =>
+      ({ id: 'u', role, employeeId: 'e1' }) as never;
+
+    it('keeps hrNotes for an HR admin only (AC8)', () => {
+      const { service } = setup();
+      expect(service.toView(full, actor('hr_admin'))).toHaveProperty(
+        'hrNotes',
+        'Performance plan',
+      );
+      for (const role of ['employee', 'manager', 'read_only_executive']) {
+        expect(service.toView(full, actor(role))).not.toHaveProperty('hrNotes');
+      }
+    });
+  });
+
   it('replaces the manager outright on update (AC6)', async () => {
     const { service, manager } = setup();
     await service.update('e1', { managerId: boss }, 'actor1');
